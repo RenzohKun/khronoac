@@ -9,6 +9,7 @@ from typing import Any
 
 from persistencia import KhronoacPersistenciaDatos
 from planificacion import ServicioPlanificacionHorario
+from planificacion.EstrategiaPlanificacion import EstrategiaPlanificacion
 
 
 class MotivoSolicitudHorarioInvalida(str, Enum):
@@ -45,7 +46,12 @@ class ServicioKhronoac:
     def obtenerHorario(self) -> dict[str, Any] | None:
         return self.datos.get("ultimoHorario")
 
-    def generarHorario(self, minimo: int) -> dict[str, Any]:
+    def generarHorario(
+        self,
+        minimo: int,
+        idHorario: str = "HOR-001",
+        periodo: str = "Periodo actual",
+    ) -> dict[str, Any]:
         if not self.datos["asignaturas"]:
             raise SolicitudHorarioInvalida(
                 MotivoSolicitudHorarioInvalida.SIN_ASIGNATURAS
@@ -64,13 +70,19 @@ class ServicioKhronoac:
             self.datos["docentes"],
             self.datos["espacios"],
             minimo,
-            "HOR-001",
-            "Periodo actual",
+            idHorario.strip() or "HOR-001",
+            periodo.strip() or "Periodo actual",
         ).aDiccionario()
         datosActualizados = {**self.datos, "ultimoHorario": resultado}
         self._persistencia.guardarDatos(datosActualizados)
         self.datos["ultimoHorario"] = resultado
         return resultado
+
+    def cambiarEstrategia(self, estrategia: EstrategiaPlanificacion) -> None:
+        self._servicioPlanificacion.cambiarEstrategia(estrategia)
+
+    def obtenerHistorialEventos(self) -> list[dict[str, Any]]:
+        return self._servicioPlanificacion.historialEventos
 
     def construirHorarioDocente(self, cedulaDocente: str) -> dict[str, Any] | None:
         horario = self.obtenerHorario()
@@ -88,11 +100,17 @@ class ServicioKhronoac:
             horario, codigoAula
         )
 
-    def exportarHorario(self) -> Path | None:
+    def exportarHorario(
+        self,
+        rutaDestino: Path | str | None = None,
+        formato: str = "json",
+    ) -> Path | None:
         horario = self.obtenerHorario()
         if not horario or not horario.get("sesiones"):
             return None
-        return self._persistencia.guardarHorarioExportado(horario)
+        return self._persistencia.guardarHorarioExportado(
+            horario, ruta_destino=rutaDestino, formato=formato
+        )
 
 
 def crearServicioKhronoac(

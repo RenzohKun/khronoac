@@ -82,5 +82,19 @@
       "Jueves",
       "Viernes"
     ]
+  },
+  {
+    "cedula": "13064846",
+    "nombres": "Ariel",
+    "apellidos": "Lopez",
+    "correoElectronico": "Ariel@demo.Kronoac.test",
+    "tituloAcademico": "Tecnólogo",
+    "diasDisponibles": [
+      "Lunes",
+      "Martes",
+      "Miércoles",
+      "Jueves",
+      "Viernes"
+    ]
   }
 ]

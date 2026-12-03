@@ -47,5 +47,12 @@
     "requiereLaboratorio": false,
     "demandaEstimada": 56,
     "docenteCedula": "0990000002"
+  },
+  {
+    "nombreAsignatura": "Programacion estructurada",
+    "horasRequeridas": 4,
+    "requiereLaboratorio": true,
+    "demandaEstimada": 46,
+    "docenteCedula": "13064846"
   }
 ]
