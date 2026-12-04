@@ -104,12 +104,19 @@ class ServicioKhronoac:
         self,
         rutaDestino: Path | str | None = None,
         formato: str = "json",
+        idHorario: str | None = None,
+        periodo: str | None = None,
     ) -> Path | None:
         horario = self.obtenerHorario()
         if not horario or not horario.get("sesiones"):
             return None
+        horarioExportar = dict(horario)
+        if idHorario and idHorario.strip():
+            horarioExportar["identificador"] = idHorario.strip()
+        if periodo and periodo.strip():
+            horarioExportar["periodo"] = periodo.strip()
         return self._persistencia.guardarHorarioExportado(
-            horario, ruta_destino=rutaDestino, formato=formato
+            horarioExportar, ruta_destino=rutaDestino, formato=formato
         )
 
 
