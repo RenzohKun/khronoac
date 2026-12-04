@@ -214,8 +214,12 @@ class KhronoacApp(tk.Tk):
         )
 
     def exportarHorarioArchivo(self, ruta: str, formato: str) -> None:
+        id_horario = getattr(self.interfaz, "horario_id_var", tk.StringVar(value="HOR-001")).get()
+        periodo = getattr(self.interfaz, "horario_periodo_var", tk.StringVar(value="Periodo actual")).get()
         try:
-            archivo = self.servicioAplicacion.exportarHorario(ruta, formato)
+            archivo = self.servicioAplicacion.exportarHorario(
+                ruta, formato, idHorario=id_horario, periodo=periodo
+            )
         except OSError as error:
             self.interfaz.mostrarError(
                 "No se pudo exportar el horario", f"No se guardó el archivo: {error}"
@@ -229,6 +233,7 @@ class KhronoacApp(tk.Tk):
         self.interfaz.mostrarInformacion(
             "Horario exportado", f"Se guardó el horario en:\n{archivo}"
         )
+
 
 if __name__ == "__main__":
     KhronoacApp().mainloop()
