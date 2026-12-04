@@ -13,6 +13,7 @@ class EstadoGestionDocente(str, Enum):
     ELIMINADO = "eliminado"
     DATOS_INCOMPLETOS = "datos_incompletos"
     DISPONIBILIDAD_REQUERIDA = "disponibilidad_requerida"
+    HORARIO_INVALIDO = "horario_invalido"
     CEDULA_DUPLICADA = "cedula_duplicada"
     NO_ENCONTRADO = "no_encontrado"
     DOCENTE_ASIGNADO = "docente_asignado"
@@ -51,6 +52,12 @@ class GestorDocentes:
             interfaz.mostrarAviso(
                 "Disponibilidad requerida",
                 "Selecciona al menos un día disponible.",
+            )
+            return
+        if resultado is EstadoGestionDocente.HORARIO_INVALIDO:
+            interfaz.mostrarAviso(
+                "Horario inválido",
+                "La hora de inicio de disponibilidad debe ser menor que la hora de fin.",
             )
             return
         if resultado is EstadoGestionDocente.CEDULA_DUPLICADA:
@@ -107,7 +114,7 @@ class GestorDocentes:
                 "Reasigna o elimina las asignaturas de este docente antes de eliminarlo.",
             )
             return
-        if resultado is not EstadoGestionDocente.ELIMINADO:
+        if resultado is EstadoGestionDocente.ELIMINADO:
             return
 
         self._invalidar_plan()
@@ -134,6 +141,7 @@ class GestorDocentes:
     def estaAsignado(self, cedula: str) -> bool:
         return any(
             asignatura["docenteCedula"] == cedula
+            or cedula in (asignatura.get("docentesPorParalelo") or {}).values()
             for asignatura in self._datos["asignaturas"]
         )
 
@@ -149,9 +157,43 @@ class GestorDocentes:
         if not all((cedula, nombres, apellidos)):
             return EstadoGestionDocente.DATOS_INCOMPLETOS
 
-        dias = formulario["diasDisponibles"]
-        if not dias:
+        dias = list(formulario.get("diasDisponibles") or [])
+        franjas_raw = formulario.get("franjasDisponibles") or []
+        if not dias and not franjas_raw:
             return EstadoGestionDocente.DISPONIBILIDAD_REQUERIDA
+
+        hora_inicio_raw = formulario.get("horaInicioDisponibilidad")
+        hora_fin_raw = formulario.get("horaFinDisponibilidad")
+        hora_inicio: int | None = None
+        hora_fin: int | None = None
+
+        if hora_inicio_raw is not None or hora_fin_raw is not None:
+            try:
+                hora_inicio = int(hora_inicio_raw) if hora_inicio_raw not in (None, "") else 7
+                hora_fin = int(hora_fin_raw) if hora_fin_raw not in (None, "") else 20
+            except (TypeError, ValueError):
+                return EstadoGestionDocente.HORARIO_INVALIDO
+            if not (0 <= hora_inicio < hora_fin <= 24):
+                return EstadoGestionDocente.HORARIO_INVALIDO
+
+        franjas_limpias: list[dict[str, Any]] = []
+        for item in franjas_raw:
+            try:
+                dia_item = str(item["dia"]).strip()
+                ini_item = int(item["horaInicio"])
+                fin_item = int(item["horaFin"])
+            except (KeyError, TypeError, ValueError):
+                return EstadoGestionDocente.HORARIO_INVALIDO
+            if not dia_item or not (0 <= ini_item < fin_item <= 24):
+                return EstadoGestionDocente.HORARIO_INVALIDO
+            franjas_limpias.append({
+                "dia": dia_item,
+                "horaInicio": ini_item,
+                "horaFin": fin_item,
+            })
+
+        if franjas_limpias and not dias:
+            dias = list(dict.fromkeys(item["dia"] for item in franjas_limpias))
 
         docentes = self._datos["docentes"]
         indice_anterior = self._indicePorCedula(docentes, cedula_anterior)
@@ -162,14 +204,19 @@ class GestorDocentes:
         if indice_nuevo is not None and cedula != cedula_anterior:
             return EstadoGestionDocente.CEDULA_DUPLICADA
 
-        docente = {
+        docente: dict[str, Any] = {
             "cedula": cedula,
             "nombres": nombres,
             "apellidos": apellidos,
             "correoElectronico": formulario["correoElectronico"].strip(),
             "tituloAcademico": formulario["tituloAcademico"].strip(),
-            "diasDisponibles": list(dias),
+            "diasDisponibles": dias,
         }
+        if hora_inicio is not None and hora_fin is not None:
+            docente["horaInicioDisponibilidad"] = hora_inicio
+            docente["horaFinDisponibilidad"] = hora_fin
+        if franjas_limpias:
+            docente["franjasDisponibles"] = franjas_limpias
 
         if cedula_anterior is None:
             docentes.append(docente)
@@ -179,6 +226,11 @@ class GestorDocentes:
                 for asignatura in self._datos["asignaturas"]:
                     if asignatura["docenteCedula"] == cedula_anterior:
                         asignatura["docenteCedula"] = cedula
+                    por_paralelo = asignatura.get("docentesPorParalelo")
+                    if isinstance(por_paralelo, dict):
+                        for par, ced in list(por_paralelo.items()):
+                            if ced == cedula_anterior:
+                                por_paralelo[par] = cedula
 
         self._guardarCambios()
         return EstadoGestionDocente.GUARDADO
