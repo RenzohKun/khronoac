@@ -38,6 +38,16 @@ class PlanificadorHorario:
             raise TypeError("La estrategia debe implementar EstrategiaPlanificacion.")
         self.__estrategia = estrategia
 
+    @staticmethod
+    def _resolverCedulaParalelo(entrada: Any, indice: int) -> str:
+        por_paralelo = getattr(entrada, "docentesPorParalelo", None) or {}
+        letra = chr(64 + indice) if 1 <= indice <= 26 else ""
+        return str(
+            por_paralelo.get(str(indice))
+            or por_paralelo.get(letra)
+            or entrada.docenteCedula
+        )
+
     def generarHorario(
         self,
         datos: DatosPlanificacion,
@@ -53,8 +63,8 @@ class PlanificadorHorario:
 
         for entrada in datos.asignaturas:
             asignatura = entrada.asignatura
-            docente = docentes.get(entrada.docenteCedula)
-            if docente is None:
+            docente_base = docentes.get(entrada.docenteCedula)
+            if docente_base is None:
                 problemas.append(
                     f"{asignatura.nombreAsignatura}: el docente registrado ya no existe."
                 )
@@ -91,15 +101,26 @@ class PlanificadorHorario:
                 )
                 continue
 
+            nivel_asignatura = getattr(entrada, "nivel", "") or ""
+
             for indice, cantidad in enumerate(tamanos, start=1):
                 nombre_paralelo = f"{asignatura.nombreAsignatura} {indice}"
+                cedula_paralelo = self._resolverCedulaParalelo(entrada, indice)
+                docente = docentes.get(cedula_paralelo)
+                if docente is None:
+                    problemas.append(
+                        f"{nombre_paralelo}: el docente asignado ({cedula_paralelo}) ya no existe."
+                    )
+                    continue
+
                 seccion = {
                     "asignatura": asignatura.nombreAsignatura,
                     "nombreParalelo": nombre_paralelo,
                     "numero": indice,
+                    "nivel": nivel_asignatura,
                     "demanda": cantidad,
                     "cupoMaximo": capacidad_maxima,
-                    "docenteCedula": entrada.docenteCedula,
+                    "docenteCedula": cedula_paralelo,
                     "horas": asignatura.obtenerHorasTotales(),
                     "requiereLaboratorio": asignatura.requiereLaboratorio(),
                 }
@@ -163,10 +184,11 @@ class PlanificadorHorario:
         tareas: list[dict[str, Any]],
         espacios: dict[str, EspacioFisico],
     ) -> list[dict[str, Any]] | None:
-        # Busca una asignación de franjas sin cruces entre recursos.
+        # Busca una asignación de franjas sin cruces entre recursos, paralelos ni cohortes/niveles.
         resultado: list[dict[str, Any]] = []
         docentes_ocupados: set[tuple[str, str, int]] = set()
         paralelos_ocupados: set[tuple[str, str, int]] = set()
+        niveles_ocupados: set[tuple[str, int, str, int]] = set()
         sesiones_por_dia = dict.fromkeys(self.__dias, 0)
         nodos = 0
         prototipo = FranjaHoraria("Lunes", time(0), time(1))
@@ -181,6 +203,7 @@ class PlanificadorHorario:
 
             tarea = tareas[indice]
             seccion = tarea["seccion"]
+            nivel = (seccion.get("nivel") or "").strip().casefold()
             candidatos = self.__estrategia.ordenarCandidatos(
                 tarea["franjasCandidatas"],
                 sesiones_por_dia,
@@ -190,9 +213,12 @@ class PlanificadorHorario:
             for dia, hora, codigo in candidatos:
                 clave_docente = (seccion["docenteCedula"], dia, hora)
                 clave_paralelo = (seccion["nombreParalelo"], dia, hora)
+                clave_nivel = (nivel, seccion["numero"], dia, hora) if nivel else None
                 espacio = espacios[codigo]
 
                 if clave_docente in docentes_ocupados or clave_paralelo in paralelos_ocupados:
+                    continue
+                if clave_nivel is not None and clave_nivel in niveles_ocupados:
                     continue
 
                 franja = prototipo.clonar(
@@ -205,6 +231,8 @@ class PlanificadorHorario:
 
                 docentes_ocupados.add(clave_docente)
                 paralelos_ocupados.add(clave_paralelo)
+                if clave_nivel is not None:
+                    niveles_ocupados.add(clave_nivel)
                 sesiones_por_dia[dia] += 1
                 resultado.append({
                     "dia": dia,
@@ -213,6 +241,7 @@ class PlanificadorHorario:
                     "asignatura": seccion["asignatura"],
                     "paralelo": seccion["nombreParalelo"],
                     "numeroParalelo": seccion["numero"],
+                    "nivel": seccion.get("nivel", ""),
                     "estudiantes": seccion["demanda"],
                     "docente": seccion["docenteCedula"],
                     "espacio": codigo,
@@ -226,6 +255,8 @@ class PlanificadorHorario:
                 sesiones_por_dia[dia] -= 1
                 docentes_ocupados.remove(clave_docente)
                 paralelos_ocupados.remove(clave_paralelo)
+                if clave_nivel is not None:
+                    niveles_ocupados.remove(clave_nivel)
                 espacio.liberarFranja(franja)
 
             return False
@@ -234,7 +265,7 @@ class PlanificadorHorario:
         return resultado if buscar(0) else None
 
     def tieneConflicto(self, sesiones: list[dict[str, Any]]) -> bool:
-        # Verifica que una sesión no repita recurso, día y hora.
+        # Verifica que una sesión no repita recurso, nivel/cohorte, día y hora.
         ocupaciones: set[tuple[str, str, str]] = set()
         for sesion in sesiones:
             for recurso in ("docente", "espacio", "paralelo"):
@@ -243,4 +274,10 @@ class PlanificadorHorario:
                 if clave in ocupaciones:
                     return True
                 ocupaciones.add(clave)
+            nivel = (sesion.get("nivel") or "").strip().casefold()
+            if nivel:
+                clave_nivel = ("nivel", f"{nivel}:{sesion.get('numeroParalelo')}", sesion["dia"] + sesion["inicio"])
+                if clave_nivel in ocupaciones:
+                    return True
+                ocupaciones.add(clave_nivel)
         return False
