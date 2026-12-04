@@ -7,7 +7,8 @@ from __future__ import annotations
 
 import re
 import tkinter as tk
-from tkinter import messagebox, ttk
+from pathlib import Path
+from tkinter import filedialog, messagebox, ttk
 from typing import Any, Callable
 
 
@@ -51,18 +52,16 @@ class KhronoacInterfaz:
         except tk.TclError:
             pass
 
-       
-        BG          = "#0f1623"   
-        CARD        = "#1a2233"   
-        CARD_BORDER = "#243047"   
-        FG          = "#e8edf5"   
-        FG_MUTED    = "#7a8faa"   
-        ACCENT      = "#3b82f6"   
-        ACCENT_HOV  = "#2563eb"   
-        ACCENT2     = "#6366f1"   
-        HEADING_FG  = "#c7d8f0"   
+        BG          = "#0f1623"
+        CARD        = "#1a2233"
+        CARD_BORDER = "#243047"
+        FG          = "#e8edf5"
+        FG_MUTED    = "#7a8faa"
+        ACCENT      = "#3b82f6"
+        ACCENT_HOV  = "#2563eb"
+        ACCENT2     = "#6366f1"
+        HEADING_FG  = "#c7d8f0"
         ROW_ODD     = "#1a2233"
-        ROW_EVEN    = "#151e2d"
         SEL_BG      = "#1e3a5f"
         SEL_FG      = "#ffffff"
 
@@ -127,20 +126,6 @@ class KhronoacInterfaz:
         estilo.map("Treeview.Heading",
                    background=[("active", ACCENT2)])
 
-        estilo.configure("TNotebook",
-                         background=BG,
-                         borderwidth=0,
-                         tabmargins=(0, 0, 0, 0))
-        estilo.configure("TNotebook.Tab",
-                         background=CARD,
-                         foreground=FG_MUTED,
-                         padding=(18, 10),
-                         font=("Segoe UI", 9, "bold"),
-                         borderwidth=0)
-        estilo.map("TNotebook.Tab",
-                   background=[("selected", BG),       ("active", "#1e2d45")],
-                   foreground=[("selected", ACCENT),   ("active", FG)])
-
         estilo.configure("TScrollbar",
                          background=CARD_BORDER,
                          troughcolor=BG,
@@ -175,20 +160,9 @@ class KhronoacInterfaz:
                          relief="flat",
                          padding=(4, 4))
 
-        estilo.configure("TCheckbutton",
-                         background=CARD,
-                         foreground=FG,
-                         font=("Segoe UI", 9))
-        estilo.map("TCheckbutton",
-                   background=[("active", CARD)],
-                   foreground=[("active", "#ffffff")])
-
     def construirInterfaz(self) -> None:
-      
         encabezado = tk.Frame(self.raiz, bg="#0a1120", pady=0)
         encabezado.pack(fill="x")
-
-   
         tk.Frame(encabezado, height=3, bg="#3b82f6").pack(fill="x")
 
         inner = tk.Frame(encabezado, bg="#0a1120")
@@ -208,13 +182,10 @@ class KhronoacInterfaz:
                  text="Gestión de recursos académicos  ·  Generación automática de horarios sin conflictos",
                  font=("Segoe UI", 9), bg="#0a1120", fg="#4a6080").pack(anchor="w", pady=(3, 0))
 
-
         tk.Frame(self.raiz, height=1, bg="#1e3054").pack(fill="x")
 
-   
         area_principal = ttk.Frame(self.raiz)
         area_principal.pack(fill="both", expand=True)
-
 
         self._sidebar = tk.Frame(area_principal, bg="#0d1420", width=210)
         self._sidebar.pack(side="left", fill="y")
@@ -224,7 +195,6 @@ class KhronoacInterfaz:
 
         self._contenedor = ttk.Frame(area_principal, padding=(24, 16, 24, 16))
         self._contenedor.pack(side="left", fill="both", expand=True)
-
 
         self.tab_docentes    = ttk.Frame(self._contenedor, padding=4)
         self.tab_asignaturas = ttk.Frame(self._contenedor, padding=4)
@@ -236,8 +206,7 @@ class KhronoacInterfaz:
         self.construirTabEspacios()
         self.construirTabHorario()
 
-        
-        self._btn_sidebar: dict[str, tk.Button] = {}
+        self._btn_sidebar: dict[str, tuple[Any, ...]] = {}
         self._frame_activo: ttk.Frame | None = None
 
         tk.Frame(self._sidebar, bg="#0d1420", height=20).pack()
@@ -272,7 +241,7 @@ class KhronoacInterfaz:
             clave = etiqueta
 
             def activar(f=frame, k=clave, ind=indicador,
-                         li=lbl_icono, lt=lbl_texto, cb=cuerpo):
+                        li=lbl_icono, lt=lbl_texto, cb=cuerpo):
                 self.cambiarSeccion(k, f, ind, li, lt, cb)
 
             for widget in (contenedor_btn, cuerpo, lbl_icono, lbl_texto):
@@ -281,27 +250,23 @@ class KhronoacInterfaz:
 
             self._btn_sidebar[clave] = (indicador, lbl_icono, lbl_texto, cuerpo, frame)
 
-       
         tk.Frame(self._sidebar, bg="#1a2640", height=1).pack(fill="x", padx=16, pady=12)
         tk.Label(self._sidebar, text="Khronoac v1.0", font=("Segoe UI", 7),
                  bg="#0d1420", fg="#2d3f5a").pack(anchor="w", padx=20)
 
-        
         primer_clave = list(self._btn_sidebar)[0]
         primer_datos = self._btn_sidebar[primer_clave]
         self.cambiarSeccion(primer_clave, primer_datos[4],
-                              primer_datos[0], primer_datos[1],
-                              primer_datos[2], primer_datos[3])
+                             primer_datos[0], primer_datos[1],
+                             primer_datos[2], primer_datos[3])
 
     def cambiarSeccion(self, clave_activa: str, frame: ttk.Frame,
-                         indicador: tk.Frame, lbl_icono: tk.Label,
-                         lbl_texto: tk.Label, cuerpo: tk.Frame) -> None:
-        """Oculta la sección actual y muestra la seleccionada."""
+                       indicador: tk.Frame, lbl_icono: tk.Label,
+                       lbl_texto: tk.Label, cuerpo: tk.Frame) -> None:
         if self._frame_activo is not None:
             self._frame_activo.pack_forget()
 
-       
-        for clave, (ind, li, lt, cb, _) in self._btn_sidebar.items():
+        for _clave, (ind, li, lt, cb, _) in self._btn_sidebar.items():
             ind.config(bg="#0d1420")
             li.config(bg="#0d1420", fg="#4a6080")
             lt.config(bg="#0d1420", fg="#4a6080")
@@ -312,7 +277,6 @@ class KhronoacInterfaz:
                 except Exception:
                     pass
 
-     
         indicador.config(bg="#3b82f6")
         lbl_icono.config(bg="#162032", fg="#93c5fd")
         lbl_texto.config(bg="#162032", fg="#ffffff")
@@ -322,7 +286,7 @@ class KhronoacInterfaz:
         self._frame_activo = frame
 
     @staticmethod
-    def crearTree(parent: ttk.Frame, columnas: tuple[tuple[str, str, int], ...]) -> ttk.Treeview:
+    def crearTree(parent: tk.Misc, columnas: tuple[tuple[str, str, int], ...]) -> ttk.Treeview:
         contenedor = ttk.Frame(parent, style="Card.TFrame")
         contenedor.pack(fill="both", expand=True)
         nombres = tuple(columna[0] for columna in columnas)
@@ -340,11 +304,8 @@ class KhronoacInterfaz:
         contenedor.columnconfigure(0, weight=1)
         return tree
 
-   
-
     @staticmethod
     def seccionHeader(parent: tk.Widget, icono: str, titulo: str, subtitulo: str = "") -> None:
-        """Dibuja un encabezado de sección con icono, título y línea decorativa."""
         fila = tk.Frame(parent, bg="#0f1623")
         fila.pack(fill="x", pady=(0, 2))
         tk.Label(fila, text=icono, font=("Segoe UI", 16), bg="#0f1623", fg="#3b82f6").pack(side="left")
@@ -359,8 +320,7 @@ class KhronoacInterfaz:
 
     @staticmethod
     def campo(parent: tk.Widget, titulo: str, variable: tk.StringVar,
-               fila: int, columna: int, ancho: int = 25) -> ttk.Entry:
-        """Campo de texto con etiqueta flotante sobre fondo Card."""
+              fila: int, columna: int, ancho: int = 25) -> ttk.Entry:
         bloque = tk.Frame(parent, bg="#1a2233")
         bloque.grid(row=fila, column=columna, padx=(0, 10), pady=(0, 8), sticky="ew")
         tk.Label(bloque, text=titulo, font=("Segoe UI", 8), bg="#1a2233", fg="#7a8faa").pack(anchor="w", pady=(0, 2))
@@ -369,11 +329,10 @@ class KhronoacInterfaz:
         return entrada
 
     def diaToggle(self, parent: tk.Frame, dia: str) -> tk.Button:
-        """Botón toggle para seleccionar un día de la semana."""
         var = tk.BooleanVar(value=True)
         self.docente_dias_vars[dia] = var
 
-        ACTIVO   = ("#1e3a5f", "#3b82f6", "#93c5fd")   
+        ACTIVO   = ("#1e3a5f", "#3b82f6", "#93c5fd")
         INACTIVO = ("#151e2d", "#243047", "#4a5568")
 
         btn = tk.Button(
@@ -398,24 +357,23 @@ class KhronoacInterfaz:
         actualizar()
         return btn
 
-   
-
     def construirTabDocentes(self) -> None:
         self.seccionHeader(
             self.tab_docentes, "👤", "Gestión de Docentes",
             "Registra, edita y elimina los docentes del período académico"
         )
 
-       
         card = tk.Frame(self.tab_docentes, bg="#1a2233", padx=16, pady=14)
         card.pack(fill="x", pady=(0, 10))
-        tk.Frame(card, height=2, bg="#3b82f6").pack(fill="x", pady=(0, 12))  
+        tk.Frame(card, height=2, bg="#3b82f6").pack(fill="x", pady=(0, 12))
 
-        self.doc_cedula    = tk.StringVar()
-        self.doc_nombres   = tk.StringVar()
-        self.doc_apellidos = tk.StringVar()
-        self.doc_correo    = tk.StringVar()
-        self.doc_titulo    = tk.StringVar()
+        self.doc_cedula      = tk.StringVar()
+        self.doc_nombres     = tk.StringVar()
+        self.doc_apellidos   = tk.StringVar()
+        self.doc_correo      = tk.StringVar()
+        self.doc_titulo      = tk.StringVar()
+        self.doc_hora_inicio = tk.StringVar(value=f"{self.hora_inicio:02d}:00")
+        self.doc_hora_fin    = tk.StringVar(value=f"{self.hora_fin:02d}:00")
 
         grid = tk.Frame(card, bg="#1a2233")
         grid.pack(fill="x")
@@ -425,11 +383,12 @@ class KhronoacInterfaz:
         validar_cedula = (self.raiz.register(self.cedulaValida), "%P")
         entrada_cedula = self.campo(grid, "Cédula / identificador", self.doc_cedula, 0, 0)
         entrada_cedula.configure(validate="key", validatecommand=validar_cedula)
-        self.campo(grid, "Nombres",                self.doc_nombres,   0, 1)
-        self.campo(grid, "Apellidos",              self.doc_apellidos, 0, 2)
-        self.campo(grid, "Correo electrónico",     self.doc_correo,    0, 3)
+        self.campo(grid, "Nombres",            self.doc_nombres,   0, 1)
+        self.campo(grid, "Apellidos",          self.doc_apellidos, 0, 2)
+        self.campo(grid, "Correo electrónico", self.doc_correo,    0, 3)
+
         bloque_titulo = tk.Frame(grid, bg="#1a2233")
-        bloque_titulo.grid(row=0, column=4, padx=(0, 10), pady=(0, 8), sticky="ew")
+        bloque_titulo.grid(row=0, column=4, padx=(0, 0), pady=(0, 8), sticky="ew")
         tk.Label(
             bloque_titulo, text="Título académico", font=("Segoe UI", 8),
             bg="#1a2233", fg="#7a8faa",
@@ -441,24 +400,36 @@ class KhronoacInterfaz:
             state="readonly",
         ).pack(fill="x")
 
-       
         fila_dias = tk.Frame(card, bg="#1a2233")
         fila_dias.pack(fill="x", pady=(4, 0))
-        tk.Label(fila_dias, text="Disponibilidad semanal  (07:00 – 20:00)",
-                 font=("Segoe UI", 8), bg="#1a2233", fg="#7a8faa").pack(side="left", padx=(0, 14))
+        tk.Label(fila_dias, text="Días disponibles:",
+                 font=("Segoe UI", 8), bg="#1a2233", fg="#7a8faa").pack(side="left", padx=(0, 10))
         for dia in self.dias:
             self.diaToggle(fila_dias, dia).pack(side="left", padx=3)
 
-       
+        horas_opciones = tuple(f"{h:02d}:00" for h in range(self.hora_inicio, self.hora_fin + 1))
+        tk.Label(fila_dias, text="Desde:", font=("Segoe UI", 8),
+                 bg="#1a2233", fg="#7a8faa").pack(side="left", padx=(18, 4))
+        ttk.Combobox(
+            fila_dias, textvariable=self.doc_hora_inicio,
+            values=horas_opciones[:-1], state="readonly", width=7,
+        ).pack(side="left")
+
+        tk.Label(fila_dias, text="Hasta:", font=("Segoe UI", 8),
+                 bg="#1a2233", fg="#7a8faa").pack(side="left", padx=(10, 4))
+        ttk.Combobox(
+            fila_dias, textvariable=self.doc_hora_fin,
+            values=horas_opciones[1:], state="readonly", width=7,
+        ).pack(side="left")
+
         fila_btn = tk.Frame(card, bg="#1a2233")
         fila_btn.pack(fill="x", pady=(12, 0))
-        tk.Frame(fila_btn, bg="#1a2233").pack(side="left", expand=True)   
+        tk.Frame(fila_btn, bg="#1a2233").pack(side="left", expand=True)
         ttk.Button(fila_btn, text="  ✔  Guardar docente", style="Accent.TButton",
                    command=self.guardarDocente).pack(side="left", padx=(0, 6))
         ttk.Button(fila_btn, text="  ✕  Limpiar",
                    command=self.acciones["limpiarDocente"]).pack(side="left")
 
-      
         fila_tabla = tk.Frame(self.tab_docentes, bg="#0f1623")
         fila_tabla.pack(fill="x", pady=(4, 4))
         tk.Label(fila_tabla, text="Docentes registrados", font=("Segoe UI", 9, "bold"),
@@ -467,11 +438,12 @@ class KhronoacInterfaz:
                    command=self.acciones["eliminarDocente"]).pack(side="right")
 
         columnas = (
-            ("cedula",  "Identificador",   120),
-            ("nombre",  "Docente",         220),
-            ("correo",  "Correo",          220),
-            ("titulo",  "Título",          180),
-            ("dias",    "Días disponibles",250),
+            ("cedula",  "Identificador",    115),
+            ("nombre",  "Docente",          200),
+            ("correo",  "Correo",           190),
+            ("titulo",  "Título",           130),
+            ("dias",    "Días disponibles", 210),
+            ("horario", "Franja horaria",   120),
         )
         self.tree_docentes = self.crearTree(self.tab_docentes, columnas)
         self.tree_docentes.bind("<<TreeviewSelect>>", self.eventoSeleccionDocente)
@@ -506,51 +478,67 @@ class KhronoacInterfaz:
     def construirTabAsignaturas(self) -> None:
         self.seccionHeader(
             self.tab_asignaturas, "📚", "Gestión de Asignaturas",
-            "Vincula asignaturas con docentes y configura su demanda"
+            "Vincula asignaturas con docentes, nivel/cohorte y demanda estimada"
         )
 
         card = tk.Frame(self.tab_asignaturas, bg="#1a2233", padx=16, pady=14)
         card.pack(fill="x", pady=(0, 10))
         tk.Frame(card, height=2, bg="#6366f1").pack(fill="x", pady=(0, 12))
 
-        self.asig_nombre      = tk.StringVar()
-        self.asig_horas       = tk.StringVar(value="3")
-        self.asig_demanda     = tk.StringVar(value="30")
-        self.asig_docente     = tk.StringVar()
-        self.asig_laboratorio = tk.BooleanVar()
+        self.asig_nombre        = tk.StringVar()
+        self.asig_nivel         = tk.StringVar()
+        self.asig_horas         = tk.StringVar(value="3")
+        self.asig_regulares     = tk.StringVar(value="25")
+        self.asig_repetidores   = tk.StringVar(value="3")
+        self.asig_adelantados   = tk.StringVar(value="2")
+        self.asig_demanda       = tk.StringVar(value="30")
+        self.asig_docente       = tk.StringVar()
+        self.asig_doc_paralelos = tk.StringVar()
+        self.asig_laboratorio   = tk.BooleanVar()
+
+        for var in (self.asig_regulares, self.asig_repetidores, self.asig_adelantados):
+            var.trace_add("write", self._recalcularDemandaUI)
 
         grid = tk.Frame(card, bg="#1a2233")
         grid.pack(fill="x")
         for col in range(4):
             grid.columnconfigure(col, weight=1)
 
-        self.campo(grid, "Nombre de la asignatura",          self.asig_nombre,  0, 0)
-        self.campo(grid, "Horas por semana",                 self.asig_horas,   0, 1)
-        self.campo(grid, "Demanda estimada de estudiantes",  self.asig_demanda, 0, 2)
+        self.campo(grid, "Nombre de la asignatura", self.asig_nombre, 0, 0)
+        self.campo(grid, "Nivel / Cohorte (ej. 3er Semestre)", self.asig_nivel, 0, 1)
+        self.campo(grid, "Horas por semana", self.asig_horas, 0, 2)
 
         bloque_doc = tk.Frame(grid, bg="#1a2233")
         bloque_doc.grid(row=0, column=3, padx=(0, 0), pady=(0, 8), sticky="ew")
-        tk.Label(bloque_doc, text="Docente responsable", font=("Segoe UI", 8),
+        tk.Label(bloque_doc, text="Docente base", font=("Segoe UI", 8),
                  bg="#1a2233", fg="#7a8faa").pack(anchor="w", pady=(0, 2))
         self.combo_docente = ttk.Combobox(bloque_doc, textvariable=self.asig_docente, state="readonly")
         self.combo_docente.pack(fill="x")
 
-        fila_lab = tk.Frame(card, bg="#1a2233")
-        fila_lab.pack(fill="x", pady=(2, 0))
+        self.campo(grid, "Estudiantes regulares", self.asig_regulares, 1, 0)
+        self.campo(grid, "Repetidores", self.asig_repetidores, 1, 1)
+        self.campo(grid, "Adelantados / traslado", self.asig_adelantados, 1, 2)
+        self.campo(grid, "Demanda total estimada", self.asig_demanda, 1, 3)
 
-      
-        lab_var  = self.asig_laboratorio
-        lab_lbl  = tk.Label(fila_lab, text="⬜  Requiere laboratorio", font=("Segoe UI", 9),
-                            bg="#1a2233", fg="#7a8faa", cursor="hand2")
-        lab_lbl.pack(side="left")
+        fila_extra = tk.Frame(card, bg="#1a2233")
+        fila_extra.pack(fill="x", pady=(2, 0))
+
+        lab_var = self.asig_laboratorio
+        self._lab_lbl = tk.Label(fila_extra, text="⬜  Requiere laboratorio", font=("Segoe UI", 9),
+                                 bg="#1a2233", fg="#7a8faa", cursor="hand2")
+        self._lab_lbl.pack(side="left", padx=(0, 20))
 
         def toggleLab(_=None):
             lab_var.set(not lab_var.get())
-            lab_lbl.config(
-                text=("☑  Requiere laboratorio" if lab_var.get() else "⬜  Requiere laboratorio"),
-                fg=("#3b82f6" if lab_var.get() else "#7a8faa"),
-            )
-        lab_lbl.bind("<Button-1>", toggleLab)
+            self._actualizarEstiloLab()
+        self._lab_lbl.bind("<Button-1>", toggleLab)
+
+        tk.Label(
+            fila_extra,
+            text="Docentes por paralelo (opcional, ej. 1:0911111111, 2:0922222222):",
+            font=("Segoe UI", 8), bg="#1a2233", fg="#7a8faa",
+        ).pack(side="left", padx=(0, 6))
+        ttk.Entry(fila_extra, textvariable=self.asig_doc_paralelos, width=32).pack(side="left", fill="x", expand=True)
 
         fila_btn = tk.Frame(card, bg="#1a2233")
         fila_btn.pack(fill="x", pady=(12, 0))
@@ -573,14 +561,33 @@ class KhronoacInterfaz:
         ).pack(side="right", padx=(0, 6))
 
         columnas = (
-            ("nombre",  "Asignatura",        220),
-            ("horas",   "Horas/semana",       110),
-            ("demanda", "Demanda estimada",   140),
-            ("docente", "Docente",            220),
-            ("lab",     "Laboratorio",        110),
+            ("nombre",  "Asignatura",        200),
+            ("nivel",   "Nivel / Cohorte",   130),
+            ("horas",   "Horas/sem",          85),
+            ("demanda", "Demanda estimada",  130),
+            ("docente", "Docente",           210),
+            ("lab",     "Laboratorio",        95),
         )
         self.tree_asignaturas = self.crearTree(self.tab_asignaturas, columnas)
         self.tree_asignaturas.bind("<<TreeviewSelect>>", self.eventoSeleccionAsignatura)
+
+    def _recalcularDemandaUI(self, *_args: Any) -> None:
+        try:
+            reg = int(self.asig_regulares.get().strip() or 0)
+            rep = int(self.asig_repetidores.get().strip() or 0)
+            ade = int(self.asig_adelantados.get().strip() or 0)
+            if reg >= 0 and rep >= 0 and ade >= 0 and (reg + rep + ade) > 0:
+                self.asig_demanda.set(str(reg + rep + ade))
+        except ValueError:
+            pass
+
+    def _actualizarEstiloLab(self) -> None:
+        if hasattr(self, "_lab_lbl"):
+            activo = self.asig_laboratorio.get()
+            self._lab_lbl.config(
+                text=("☑  Requiere laboratorio" if activo else "⬜  Requiere laboratorio"),
+                fg=("#3b82f6" if activo else "#7a8faa"),
+            )
 
     def construirTabEspacios(self) -> None:
         self.seccionHeader(
@@ -647,26 +654,55 @@ class KhronoacInterfaz:
     def construirTabHorario(self) -> None:
         self.seccionHeader(
             self.tab_horario, "🗓", "Planificador de Horarios",
-            "Genera automáticamente el horario sin conflictos de docente, aula o paralelo"
+            "Configura estrategia, periodo e identificador y genera o exporta el horario"
         )
 
-        
-        card = tk.Frame(self.tab_horario, bg="#1a2233", padx=16, pady=14)
-        card.pack(fill="x", pady=(0, 10))
-        tk.Frame(card, height=2, bg="#f59e0b").pack(fill="x", pady=(0, 12))
+        card = tk.Frame(self.tab_horario, bg="#1a2233", padx=16, pady=12)
+        card.pack(fill="x", pady=(0, 8))
+        tk.Frame(card, height=2, bg="#f59e0b").pack(fill="x", pady=(0, 10))
+
+        fila_top = tk.Frame(card, bg="#1a2233")
+        fila_top.pack(fill="x", pady=(0, 8))
+
+        tk.Label(fila_top, text="ID Horario:", font=("Segoe UI", 8),
+                 bg="#1a2233", fg="#7a8faa").pack(side="left", padx=(0, 4))
+        self.horario_id_var = tk.StringVar(value="HOR-001")
+        ttk.Entry(fila_top, textvariable=self.horario_id_var, width=11).pack(side="left", padx=(0, 12))
+
+        tk.Label(fila_top, text="Periodo:", font=("Segoe UI", 8),
+                 bg="#1a2233", fg="#7a8faa").pack(side="left", padx=(0, 4))
+        self.horario_periodo_var = tk.StringVar(value="2026-2")
+        ttk.Entry(fila_top, textvariable=self.horario_periodo_var, width=14).pack(side="left", padx=(0, 12))
+
+        tk.Label(fila_top, text="Mín. est.:", font=("Segoe UI", 8),
+                 bg="#1a2233", fg="#7a8faa").pack(side="left", padx=(0, 4))
+        self.minimo_var = tk.StringVar(value="10")
+        ttk.Spinbox(fila_top, from_=1, to=200, textvariable=self.minimo_var, width=5).pack(side="left", padx=(0, 12))
+
+        tk.Label(fila_top, text="Estrategia:", font=("Segoe UI", 8),
+                 bg="#1a2233", fg="#7a8faa").pack(side="left", padx=(0, 4))
+        self.estrategia_var = tk.StringVar(value="Balanceada")
+        combo_est = ttk.Combobox(
+            fila_top,
+            textvariable=self.estrategia_var,
+            values=("Balanceada", "Matutina", "Compacta"),
+            state="readonly",
+            width=12,
+        )
+        combo_est.pack(side="left")
+        combo_est.bind("<<ComboboxSelected>>", self.eventoCambioEstrategia)
 
         fila_ctrl = tk.Frame(card, bg="#1a2233")
         fila_ctrl.pack(fill="x")
 
-        blq_min = tk.Frame(fila_ctrl, bg="#1a2233")
-        blq_min.pack(side="left", padx=(0, 20))
-        tk.Label(blq_min, text="Mínimo de estudiantes por paralelo",
-                 font=("Segoe UI", 8), bg="#1a2233", fg="#7a8faa").pack(anchor="w")
-        self.minimo_var = tk.StringVar(value="10")
-        ttk.Spinbox(fila_ctrl, from_=1, to=200, textvariable=self.minimo_var, width=7).pack(side="left", padx=10)
-        ttk.Button(fila_ctrl, text="  ▶  Generar horario", style="Accent.TButton", command=self.acciones["generarHorario"]).pack(side="left", padx=8)
-        ttk.Button(fila_ctrl, text="  ↓  Exportar JSON", command=self.acciones["exportarHorario"]).pack(side="left", padx=6)
-        ttk.Label(fila_ctrl, text="Vista:", style="Card.TLabel").pack(side="left", padx=(18, 6))
+        ttk.Button(fila_ctrl, text="  ▶  Generar horario", style="Accent.TButton",
+                   command=self.acciones["generarHorario"]).pack(side="left", padx=(0, 6))
+        ttk.Button(fila_ctrl, text="  ↓  Exportar...",
+                   command=self.solicitarExportacion).pack(side="left", padx=6)
+        ttk.Button(fila_ctrl, text="  📜  Historial",
+                   command=self.abrirVentanaHistorial).pack(side="left", padx=6)
+
+        ttk.Label(fila_ctrl, text="Vista:", style="Card.TLabel").pack(side="left", padx=(14, 6))
         self.paralelo_var = tk.StringVar(value="Todos los paralelos")
         self.combo_paralelo = ttk.Combobox(
             fila_ctrl,
@@ -676,18 +712,16 @@ class KhronoacInterfaz:
             width=24,
         )
         self.combo_paralelo.pack(side="left")
-        self.combo_paralelo.bind(
-            "<<ComboboxSelected>>", self.eventoCambioParalelo
-        )
+        self.combo_paralelo.bind("<<ComboboxSelected>>", self.eventoCambioParalelo)
+
         ttk.Label(
             self.tab_horario,
             text=(
-                f"Cada hora se planifica como un bloque de 60 min · Lunes a Viernes · "
-                f"{self.hora_inicio:02d}:00 – {self.hora_fin:02d}:00 · "
-                "Sin conflictos de docente, aula o paralelo."
+                f"Bloques de 60 min · Lunes a Viernes · {self.hora_inicio:02d}:00 – {self.hora_fin:02d}:00 · "
+                "Sin cruces de docente, aula, paralelo ni nivel/cohorte."
             ),
             style="Subtitle.TLabel",
-        ).pack(anchor="w", pady=(6, 10))
+        ).pack(anchor="w", pady=(4, 8))
 
         contenedor = ttk.Frame(self.tab_horario, style="Card.TFrame", padding=1)
         contenedor.pack(fill="both", expand=True)
@@ -718,7 +752,86 @@ class KhronoacInterfaz:
                  font=("Segoe UI", 8), bg="#0f1623", fg="#7a8faa",
                  wraplength=900, justify="left").pack(anchor="w", pady=(8, 0))
 
+    def eventoCambioEstrategia(self, _evento: tk.Event | None = None) -> None:
+        accion = self.acciones.get("cambiarEstrategia")
+        if accion is not None:
+            accion(self.estrategia_var.get())
+
+    def solicitarExportacion(self) -> None:
+        id_sugerido = (self.horario_id_var.get().strip() or "HOR-001").replace(" ", "_")
+        ruta = filedialog.asksaveasfilename(
+            parent=self.raiz,
+            title="Exportar horario académico",
+            initialfile=f"{id_sugerido}.xlsx",
+            defaultextension=".xlsx",
+            filetypes=[
+                ("Excel (*.xlsx)", "*.xlsx"),
+                ("CSV (*.csv)", "*.csv"),
+                ("PDF (*.pdf)", "*.pdf"),
+                ("JSON (*.json)", "*.json"),
+            ],
+        )
+        if not ruta:
+            return
+        formato = Path(ruta).suffix.lstrip(".").lower() or "json"
+        if "exportarHorarioArchivo" in self.acciones:
+            self.acciones["exportarHorarioArchivo"](ruta, formato)
+        else:
+            self.acciones["exportarHorario"]()
+
+    def abrirVentanaHistorial(self) -> None:
+        obtener = self.acciones.get("obtenerHistorial")
+        eventos = obtener() if obtener is not None else []
+
+        ventana = tk.Toplevel(self.raiz)
+        ventana.title("Historial de eventos de planificación")
+        ventana.geometry("760x400")
+        ventana.minsize(600, 300)
+        ventana.configure(bg="#0f1623")
+        ventana.transient(self.raiz)
+
+        contenido = tk.Frame(ventana, bg="#0f1623", padx=20, pady=16)
+        contenido.pack(fill="both", expand=True)
+        self.seccionHeader(
+            contenido,
+            "📜",
+            "Historial de Eventos (Observer)",
+            "Registro cronológico de cambios de estrategia y generaciones de horario",
+        )
+
+        columnas = (
+            ("fecha", "Fecha / Hora", 170),
+            ("tipo", "Evento", 180),
+            ("detalle", "Detalle", 360),
+        )
+        tabla = self.crearTree(contenido, columnas)
+        if not eventos:
+            tabla.insert("", "end", values=("—", "Sin eventos", "Aún no se han registrado eventos en esta sesión."))
+        else:
+            for ev in eventos:
+                tabla.insert(
+                    "", "end",
+                    values=(
+                        str(ev.get("fecha", ev.get("timestamp", "—"))),
+                        str(ev.get("tipo", ev.get("evento", "—"))),
+                        str(ev.get("detalle", ev.get("mensaje", str(ev)))),
+                    ),
+                )
+
+    @staticmethod
+    def _parsearDocentesParalelo(texto: str) -> dict[str, str]:
+        resultado: dict[str, str] = {}
+        for bloque in texto.split(","):
+            parte = bloque.strip()
+            if ":" in parte:
+                par, ced = parte.split(":", 1)
+                if par.strip() and ced.strip():
+                    resultado[par.strip()] = ced.strip()
+        return resultado
+
     def leerFormularioDocente(self) -> dict[str, Any]:
+        hora_ini = int(self.doc_hora_inicio.get().split(":")[0])
+        hora_fin = int(self.doc_hora_fin.get().split(":")[0])
         return {
             "cedula": self.doc_cedula.get(),
             "nombres": self.doc_nombres.get(),
@@ -728,14 +841,21 @@ class KhronoacInterfaz:
             "diasDisponibles": [
                 dia for dia, variable in self.docente_dias_vars.items() if variable.get()
             ],
+            "horaInicioDisponibilidad": hora_ini,
+            "horaFinDisponibilidad": hora_fin,
         }
 
     def leerFormularioAsignatura(self) -> dict[str, Any]:
         return {
             "nombreAsignatura": self.asig_nombre.get(),
+            "nivel": self.asig_nivel.get(),
             "horasRequeridas": self.asig_horas.get(),
+            "estudiantesRegulares": self.asig_regulares.get(),
+            "estudiantesRepetidores": self.asig_repetidores.get(),
+            "estudiantesAdelantados": self.asig_adelantados.get(),
             "demandaEstimada": self.asig_demanda.get(),
             "docenteCedula": self.docente_por_etiqueta.get(self.asig_docente.get()),
+            "docentesPorParalelo": self._parsearDocentesParalelo(self.asig_doc_paralelos.get()),
             "requiereLaboratorio": self.asig_laboratorio.get(),
         }
 
@@ -771,6 +891,10 @@ class KhronoacInterfaz:
         self.doc_apellidos.set(docente["apellidos"])
         self.doc_correo.set(docente["correoElectronico"])
         self.doc_titulo.set(docente["tituloAcademico"])
+        ini = int(docente.get("horaInicioDisponibilidad", self.hora_inicio))
+        fin = int(docente.get("horaFinDisponibilidad", self.hora_fin))
+        self.doc_hora_inicio.set(f"{ini:02d}:00")
+        self.doc_hora_fin.set(f"{fin:02d}:00")
         for dia, variable in self.docente_dias_vars.items():
             variable.set(dia in docente["diasDisponibles"])
 
@@ -778,9 +902,24 @@ class KhronoacInterfaz:
         self, asignatura: dict[str, Any], docente: dict[str, Any] | None
     ) -> None:
         self.asig_nombre.set(asignatura["nombreAsignatura"])
+        self.asig_nivel.set(asignatura.get("nivel", ""))
         self.asig_horas.set(str(asignatura["horasRequeridas"]))
+        desglose = asignatura.get("desgloseDemanda") or {}
+        if desglose:
+            self.asig_regulares.set(str(desglose.get("regulares", 0)))
+            self.asig_repetidores.set(str(desglose.get("repetidores", 0)))
+            self.asig_adelantados.set(str(desglose.get("adelantados", 0)))
+        else:
+            self.asig_regulares.set(str(asignatura["demandaEstimada"]))
+            self.asig_repetidores.set("0")
+            self.asig_adelantados.set("0")
         self.asig_demanda.set(str(asignatura["demandaEstimada"]))
+        por_par = asignatura.get("docentesPorParalelo") or {}
+        self.asig_doc_paralelos.set(
+            ", ".join(f"{k}:{v}" for k, v in por_par.items())
+        )
         self.asig_laboratorio.set(asignatura["requiereLaboratorio"])
+        self._actualizarEstiloLab()
         self.asig_docente.set(self.etiquetaDocente(docente) if docente else "")
 
     def cargarEspacio(self, espacio: dict[str, Any]) -> None:
@@ -796,15 +935,23 @@ class KhronoacInterfaz:
             self.doc_correo, self.doc_titulo,
         ):
             variable.set("")
+        self.doc_hora_inicio.set(f"{self.hora_inicio:02d}:00")
+        self.doc_hora_fin.set(f"{self.hora_fin:02d}:00")
         for variable in self.docente_dias_vars.values():
             variable.set(True)
         self.tree_docentes.selection_remove(self.tree_docentes.selection())
 
     def limpiarAsignatura(self) -> None:
         self.asig_nombre.set("")
+        self.asig_nivel.set("")
         self.asig_horas.set("3")
+        self.asig_regulares.set("25")
+        self.asig_repetidores.set("3")
+        self.asig_adelantados.set("2")
         self.asig_demanda.set("30")
+        self.asig_doc_paralelos.set("")
         self.asig_laboratorio.set(False)
+        self._actualizarEstiloLab()
         docentes = list(self.docente_por_etiqueta)
         self.asig_docente.set(docentes[0] if docentes else "")
         self.tree_asignaturas.selection_remove(self.tree_asignaturas.selection())
@@ -830,6 +977,8 @@ class KhronoacInterfaz:
             tabla.delete(*tabla.get_children())
 
         for docente in docentes:
+            ini = int(docente.get("horaInicioDisponibilidad", self.hora_inicio))
+            fin = int(docente.get("horaFinDisponibilidad", self.hora_fin))
             self.tree_docentes.insert(
                 "", "end", iid=docente["cedula"], values=(
                     docente["cedula"],
@@ -837,6 +986,7 @@ class KhronoacInterfaz:
                     docente["correoElectronico"],
                     docente["tituloAcademico"],
                     ", ".join(docente["diasDisponibles"]),
+                    f"{ini:02d}:00 - {fin:02d}:00",
                 )
             )
 
@@ -855,6 +1005,7 @@ class KhronoacInterfaz:
             self.tree_asignaturas.insert(
                 "", "end", iid=asignatura["nombreAsignatura"], values=(
                     asignatura["nombreAsignatura"],
+                    asignatura.get("nivel") or "—",
                     asignatura["horasRequeridas"],
                     asignatura["demandaEstimada"],
                     nombre_docente,
@@ -1076,6 +1227,11 @@ class KhronoacInterfaz:
         self.plan_horario = plan
         self.docentes_horario = docentes
         datos_plan = plan or {}
+        if datos_plan.get("identificador"):
+            self.horario_id_var.set(str(datos_plan["identificador"]))
+        if datos_plan.get("periodo"):
+            self.horario_periodo_var.set(str(datos_plan["periodo"]))
+
         paralelos = sorted(
             {sesion["paralelo"] for sesion in datos_plan.get("sesiones", [])}
         )
@@ -1112,7 +1268,8 @@ class KhronoacInterfaz:
         if not datos_plan.get("sesiones"):
             return
         self.mostrarEstadoHorario(
-            f"Horario guardado: {len(datos_plan.get('paralelos', []))} paralelos, "
+            f"Horario guardado ({datos_plan.get('identificador', 'HOR-001')} · "
+            f"{datos_plan.get('periodo', '')}): {len(datos_plan.get('paralelos', []))} paralelos, "
             f"{len(datos_plan['sesiones'])} bloques; mínimo configurado: "
             f"{datos_plan.get('minimoEstudiantes', '—')} estudiantes."
         )
@@ -1197,8 +1354,10 @@ class KhronoacInterfaz:
         canvas.create_rectangle(
             margen, 20, ancho - margen, 48, fill="#f1f1f1", outline=""
         )
+        id_txt = (self.plan_horario or {}).get("identificador") or self.horario_id_var.get()
+        per_txt = (self.plan_horario or {}).get("periodo") or self.horario_periodo_var.get()
         canvas.create_text(
-            margen + 12, 34, text="Nombre: Khronoac",
+            margen + 12, 34, text=f"Khronoac · {id_txt} ({per_txt})",
             anchor="w", fill="#202020", font=("Segoe UI", 11, "bold"),
         )
         canvas.create_rectangle(
