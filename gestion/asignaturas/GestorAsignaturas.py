@@ -46,7 +46,7 @@ class GestorAsignaturas:
         if resultado is EstadoGestionAsignatura.VALORES_INVALIDOS:
             interfaz.mostrarAviso(
                 "Revisa los valores",
-                "Las horas semanales y la demanda deben ser enteros mayores que cero.",
+                "Las horas semanales y la demanda deben ser enteros mayores que cero (y los desgloses ≥ 0).",
             )
             return
         if resultado is EstadoGestionAsignatura.DATOS_INCOMPLETOS:
@@ -110,6 +110,14 @@ class GestorAsignaturas:
             None,
         )
 
+    @staticmethod
+    def estimarDemanda(
+        regulares: int, repetidores: int = 0, adelantados: int = 0
+    ) -> int:
+        if regulares < 0 or repetidores < 0 or adelantados < 0:
+            raise ValueError("Los componentes de demanda no pueden ser negativos.")
+        return regulares + repetidores + adelantados
+
     def guardar(
         self,
         datosAsignatura: Mapping[str, Any],
@@ -119,24 +127,54 @@ class GestorAsignaturas:
 
         try:
             horas = int(datosAsignatura["horasRequeridas"])
-            demanda = int(datosAsignatura["demandaEstimada"])
+            tiene_desglose = any(
+                str(datosAsignatura.get(k, "")).strip() != ""
+                for k in ("estudiantesRegulares", "estudiantesRepetidores", "estudiantesAdelantados")
+            )
+            if tiene_desglose:
+                regulares = int(str(datosAsignatura.get("estudiantesRegulares") or 0).strip())
+                repetidores = int(str(datosAsignatura.get("estudiantesRepetidores") or 0).strip())
+                adelantados = int(str(datosAsignatura.get("estudiantesAdelantados") or 0).strip())
+                demanda = self.estimarDemanda(regulares, repetidores, adelantados)
+            else:
+                regulares = 0
+                repetidores = 0
+                adelantados = 0
+                demanda = int(datosAsignatura["demandaEstimada"])
+
             if horas < 1 or demanda < 1:
                 raise ValueError
-        except ValueError:
+        except (ValueError, TypeError):
             return EstadoGestionAsignatura.VALORES_INVALIDOS
 
         cedulaDocente = datosAsignatura["docenteCedula"]
         if not nombre or not cedulaDocente:
             return EstadoGestionAsignatura.DATOS_INCOMPLETOS
 
+        docentesPorParalelo: dict[str, str] = {}
+        rawPorParalelo = datosAsignatura.get("docentesPorParalelo") or {}
+        if isinstance(rawPorParalelo, Mapping):
+            for paralelo, cedula in rawPorParalelo.items():
+                paraleloLimpio = str(paralelo).strip().upper()
+                cedulaLimpia = str(cedula).strip()
+                if paraleloLimpio and cedulaLimpia:
+                    if self._obtenerDocente(cedulaLimpia) is None:
+                        return EstadoGestionAsignatura.DATOS_INCOMPLETOS
+                    docentesPorParalelo[paraleloLimpio] = cedulaLimpia
+
         asignatura = Asignatura(nombre, horas, datosAsignatura["requiereLaboratorio"])
-        registro = {
+        registro: dict[str, Any] = {
             "nombreAsignatura": asignatura.nombreAsignatura,
             "horasRequeridas": asignatura.obtenerHorasTotales(),
             "requiereLaboratorio": asignatura.requiereLaboratorio(),
             "demandaEstimada": demanda,
             "docenteCedula": cedulaDocente,
+            "docentesPorParalelo": docentesPorParalelo,
         }
+        if tiene_desglose:
+            registro["estudiantesRegulares"] = regulares
+            registro["estudiantesRepetidores"] = repetidores
+            registro["estudiantesAdelantados"] = adelantados
 
         asignaturas = self._datos["asignaturas"]
         claveAnterior = nombreAnterior or nombre
@@ -170,7 +208,6 @@ class GestorAsignaturas:
 
     def _guardarCambios(self) -> None:
         self._datos["ultimoHorario"] = None
-        # El controlador tampoco debe conservar el plan si falla la escritura.
         self._invalidarPlan()
         self._persistencia.guardarDatos(self._datos)
 
@@ -186,3 +223,27 @@ class GestorAsignaturas:
             ),
             None,
         )
+
+    def asignarDocenteParalelo(
+        self, nombreAsignatura: str, paralelo: str, cedulaDocente: str
+    ) -> EstadoGestionAsignatura:
+        asignatura = self.obtener(nombreAsignatura)
+        if asignatura is None:
+            return EstadoGestionAsignatura.NO_ENCONTRADO
+
+        paraleloLimpio = paralelo.strip().upper()
+        cedulaLimpia = cedulaDocente.strip()
+        if not paraleloLimpio or not cedulaLimpia or self._obtenerDocente(cedulaLimpia) is None:
+            return EstadoGestionAsignatura.DATOS_INCOMPLETOS
+
+        porParalelo = dict(asignatura.get("docentesPorParalelo") or {})
+        porParalelo[paraleloLimpio] = cedulaLimpia
+        asignatura["docentesPorParalelo"] = porParalelo
+
+        self._guardarCambios()
+        return EstadoGestionAsignatura.GUARDADO
+
+    def obtenerDocenteDeParalelo(self, asignatura: Mapping[str, Any], paralelo: str) -> str:
+        porParalelo = asignatura.get("docentesPorParalelo") or {}
+        paraleloLimpio = paralelo.strip().upper()
+        return str(porParalelo.get(paraleloLimpio) or asignatura.get("docenteCedula", ""))
