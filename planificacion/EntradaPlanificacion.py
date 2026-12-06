@@ -8,7 +8,7 @@
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from datetime import time
 from typing import Any
 
@@ -29,6 +29,8 @@ class AsignaturaPlanificacion:
     asignatura: Asignatura
     docenteCedula: str
     demandaEstimada: int
+    docentesPorParalelo: dict[str, str] = field(default_factory=dict)
+    nivel: str = ""
 
 
 @dataclass(frozen=True)
@@ -69,6 +71,8 @@ def adaptarDatosPlanificacion(
                 ),
                 docenteCedula=registro["docenteCedula"],
                 demandaEstimada=int(registro["demandaEstimada"]),
+                docentesPorParalelo=dict(registro.get("docentesPorParalelo") or {}),
+                nivel=str(registro.get("nivel") or "").strip(),
             )
             for registro in registrosAsignaturas
         ]
@@ -83,7 +87,7 @@ def crearDocente(
     registro: dict[str, Any], horaInicio: int, horaFin: int
 ) -> Docente:
 
-    # Crea el docente de dominio y sus franjas disponibles.
+    # Crea el docente de dominio y sus franjas disponibles por día y hora.
 
     docente = Docente(
         registro["cedula"],
@@ -92,9 +96,26 @@ def crearDocente(
         registro["correoElectronico"],
         registro["tituloAcademico"],
     )
+    franjas_especificas = registro.get("franjasDisponibles") or []
+    if franjas_especificas:
+        for item in franjas_especificas:
+            inicio = max(horaInicio, int(item["horaInicio"]))
+            fin = min(horaFin, int(item["horaFin"]))
+            if inicio < fin:
+                docente.registrarDisponibilidad(
+                    FranjaHoraria(item["dia"], time(inicio), time(fin))
+                )
+        return docente
+
+    inicio_doc = registro.get("horaInicioDisponibilidad")
+    fin_doc = registro.get("horaFinDisponibilidad")
+    inicio_efectivo = max(horaInicio, int(inicio_doc)) if inicio_doc is not None else horaInicio
+    fin_efectivo = min(horaFin, int(fin_doc)) if fin_doc is not None else horaFin
+
     for dia in registro["diasDisponibles"]:
-        docente.registrarDisponibilidad(
-            FranjaHoraria(dia, time(horaInicio), time(horaFin))
-        )
+        if inicio_efectivo < fin_efectivo:
+            docente.registrarDisponibilidad(
+                FranjaHoraria(dia, time(inicio_efectivo), time(fin_efectivo))
+            )
     return docente
 # ----- Fin del patrón Adapter ------------

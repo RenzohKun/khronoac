@@ -26,5 +26,12 @@
     "tipo": "Laboratorio",
     "tipoLaboratorio": "Computación",
     "equiposEspeciales": "Computadoras, proyector"
+  },
+  {
+    "codigoAula": "Lab-104",
+    "capacidadMaxima": 46,
+    "tipo": "Laboratorio",
+    "tipoLaboratorio": "Laboratorio",
+    "equiposEspeciales": ""
   }
 ]

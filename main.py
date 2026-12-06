@@ -14,8 +14,13 @@ from aplicacion import (
     crearServicioKhronoac,
 )
 from gestion import GestorAsignaturas, GestorDocentes, GestorEspacios
-from interfaz          import KhronoacInterfaz
+from interfaz import KhronoacInterfaz
 from planificacion import DatosPlanificacionInvalidos, SinPlanificacionDisponible
+from planificacion.EstrategiaPlanificacion import (
+    EstrategiaBalanceada,
+    EstrategiaCompacta,
+    EstrategiaMatutina,
+)
 
 
 DIAS       = ("Lunes", "Martes", "Miércoles", "Jueves", "Viernes")
@@ -91,9 +96,10 @@ class KhronoacApp(tk.Tk):
             "construirHorarioDocente": self.construirHorarioDocente,
             "construirHorarioAula": self.construirHorarioAula,
             "exportarHorario":     self.exportarHorario,
+            "exportarHorarioArchivo": self.exportarHorarioArchivo,
+            "cambiarEstrategia":   self.cambiarEstrategia,
+            "obtenerHistorial":    self.servicioAplicacion.obtenerHistorialEventos,
         }
-
-
 
     def refrescarListas(self) -> None:
         self.interfaz.actualizarListas(
@@ -114,8 +120,11 @@ class KhronoacApp(tk.Tk):
             )
             return
 
+        id_horario = getattr(self.interfaz, "horario_id_var", tk.StringVar(value="HOR-001")).get()
+        periodo = getattr(self.interfaz, "horario_periodo_var", tk.StringVar(value="Periodo actual")).get()
+
         try:
-            plan = self.servicioAplicacion.generarHorario(minimo)
+            plan = self.servicioAplicacion.generarHorario(minimo, id_horario, periodo)
         except SolicitudHorarioInvalida as error:
             mensajes = {
                 MotivoSolicitudHorarioInvalida.SIN_ASIGNATURAS: (
@@ -164,6 +173,15 @@ class KhronoacApp(tk.Tk):
             f" {minimo} y la capacidad de cada aula."
         )
 
+    def cambiarEstrategia(self, nombre: str) -> None:
+        mapa = {
+            "Balanceada": EstrategiaBalanceada,
+            "Matutina": EstrategiaMatutina,
+            "Compacta": EstrategiaCompacta,
+        }
+        clase = mapa.get(nombre, EstrategiaBalanceada)
+        self.servicioAplicacion.cambiarEstrategia(clase())
+        self.interfaz.mostrarEstadoHorario(f"Estrategia activa: {nombre}")
 
     def mostrarPlanGuardado(self) -> None:
         self.interfaz.mostrarHorario(
@@ -194,6 +212,28 @@ class KhronoacApp(tk.Tk):
         self.interfaz.mostrarInformacion(
             "Horario exportado", f"Se guardó el horario en:\n{archivo}"
         )
+
+    def exportarHorarioArchivo(self, ruta: str, formato: str) -> None:
+        id_horario = getattr(self.interfaz, "horario_id_var", tk.StringVar(value="HOR-001")).get()
+        periodo = getattr(self.interfaz, "horario_periodo_var", tk.StringVar(value="Periodo actual")).get()
+        try:
+            archivo = self.servicioAplicacion.exportarHorario(
+                ruta, formato, idHorario=id_horario, periodo=periodo
+            )
+        except OSError as error:
+            self.interfaz.mostrarError(
+                "No se pudo exportar el horario", f"No se guardó el archivo: {error}"
+            )
+            return
+        if archivo is None:
+            self.interfaz.mostrarInformacion(
+                "Sin horario", "Genera un horario antes de exportarlo."
+            )
+            return
+        self.interfaz.mostrarInformacion(
+            "Horario exportado", f"Se guardó el horario en:\n{archivo}"
+        )
+
 
 if __name__ == "__main__":
     KhronoacApp().mainloop()
