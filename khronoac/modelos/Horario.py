@@ -1,6 +1,6 @@
 from typing import List
 
-from abstraccion.IFranjaHoraria import IFranjaHoraria
+from khronoac.abstraccion.IFranjaHoraria import IFranjaHoraria
 
 
 class Horario:

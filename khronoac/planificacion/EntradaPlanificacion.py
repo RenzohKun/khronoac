@@ -12,11 +12,11 @@ from dataclasses import dataclass, field
 from datetime import time
 from typing import Any
 
-from fabrica_espacios import crearEspacio
-from modelos.Asignatura import Asignatura
-from modelos.Docente import Docente
-from modelos.EspacioFisico import EspacioFisico
-from modelos.FranjaHoraria import FranjaHoraria
+from khronoac.fabrica_espacios import crearEspacio
+from khronoac.modelos.Asignatura import Asignatura
+from khronoac.modelos.Docente import Docente
+from khronoac.modelos.EspacioFisico import EspacioFisico
+from khronoac.modelos.FranjaHoraria import FranjaHoraria
 from .ErroresPlanificacion import DatosPlanificacionInvalidos
 
 

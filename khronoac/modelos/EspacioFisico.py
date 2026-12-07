@@ -1,10 +1,10 @@
 from __future__ import annotations
 from typing import List, TYPE_CHECKING
 
-from modelos.FranjaHoraria import FranjaHoraria
+from khronoac.modelos.FranjaHoraria import FranjaHoraria
 
 if TYPE_CHECKING:
-    from modelos.Asignatura import Asignatura
+    from khronoac.modelos.Asignatura import Asignatura
 
 
 class EspacioFisico:

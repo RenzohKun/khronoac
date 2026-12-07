@@ -8,15 +8,16 @@ from __future__ import annotations
 import tkinter as tk
 from pathlib import Path
 from typing import Any
-from aplicacion import (
+
+from khronoac.aplicacion import (
     MotivoSolicitudHorarioInvalida,
     SolicitudHorarioInvalida,
     crearServicioKhronoac,
 )
-from gestion import GestorAsignaturas, GestorDocentes, GestorEspacios
-from interfaz import KhronoacInterfaz
-from planificacion import DatosPlanificacionInvalidos, SinPlanificacionDisponible
-from planificacion.EstrategiaPlanificacion import (
+from khronoac.gestion import GestorAsignaturas, GestorDocentes, GestorEspacios
+from khronoac.interfaz import KhronoacInterfaz
+from khronoac.planificacion import DatosPlanificacionInvalidos, SinPlanificacionDisponible
+from khronoac.planificacion.EstrategiaPlanificacion import (
     EstrategiaBalanceada,
     EstrategiaCompacta,
     EstrategiaMatutina,
@@ -26,6 +27,10 @@ from planificacion.EstrategiaPlanificacion import (
 DIAS       = ("Lunes", "Martes", "Miércoles", "Jueves", "Viernes")
 HORA_INICIO = 7
 HORA_FIN    = 20
+
+RAIZ_PROYECTO   = Path(__file__).resolve().parent
+DIRECTORIO_DATOS = RAIZ_PROYECTO / "datos"
+ICONO           = RAIZ_PROYECTO / "assets" / "khronoac_icon.ico"
 
 
 class KhronoacApp(tk.Tk):
@@ -40,13 +45,13 @@ class KhronoacApp(tk.Tk):
         self.configure(bg="#0f1623")
 
         try:
-            self.iconbitmap(str(Path(__file__).with_name("khronoac_icon.ico")))
+            self.iconbitmap(str(ICONO))
         except Exception:
             pass
 
        
         self.servicioAplicacion = crearServicioKhronoac(
-            Path(__file__).with_name("khronoac_datos"), DIAS, HORA_INICIO, HORA_FIN
+            DIRECTORIO_DATOS, DIAS, HORA_INICIO, HORA_FIN
         )
         self.datos = self.servicioAplicacion.datos
 

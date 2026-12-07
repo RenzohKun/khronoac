@@ -6,8 +6,8 @@ from __future__ import annotations
 from enum import Enum
 from typing import Any, Callable, Mapping
 
-from fabrica_espacios import crearEspacio
-from persistencia import KhronoacPersistenciaDatos
+from khronoac.fabrica_espacios import crearEspacio
+from khronoac.persistencia import KhronoacPersistenciaDatos
 
 
 class _EspacioInvalido(ValueError):

@@ -172,35 +172,37 @@ package "aplicacion" as pkg_aplicacion {
 '  CAPA DE GESTIÓN (catálogos)
 ' ==========================================================================
 package "gestion" as pkg_gestion {
-  class GestorDocentes {
-    # _datos: dict
-    # _persistencia: KhronoacPersistenciaDatos
-    # _interfaz: Any | None
-    # _invalidar_plan: Callable
-    # _refrescar_listas: Callable
-    # _cedula_editando: str | None
-    --
-    + guardarDesdeInterfaz(): void
-    + seleccionarDesdeInterfaz(cedula: str): void
-    + limpiarDesdeInterfaz(): void
-    + eliminarDesdeInterfaz(): void
-    + obtener(cedula: str): dict | None
-    + estaAsignado(cedula: str): bool
-    + guardar(formulario, cedula_anterior): EstadoGestionDocente
-    + eliminar(cedula: str): EstadoGestionDocente
-    # _interfazRequerida(): Any
-    # _guardarCambios(): void
-    # {static} _indicePorCedula(docentes, cedula): int | None
-  }
+  package "docentes" as pkg_g_doc {
+    class GestorDocentes {
+      # _datos: dict
+      # _persistencia: KhronoacPersistenciaDatos
+      # _interfaz: Any | None
+      # _invalidar_plan: Callable
+      # _refrescar_listas: Callable
+      # _cedula_editando: str | None
+      --
+      + guardarDesdeInterfaz(): void
+      + seleccionarDesdeInterfaz(cedula: str): void
+      + limpiarDesdeInterfaz(): void
+      + eliminarDesdeInterfaz(): void
+      + obtener(cedula: str): dict | None
+      + estaAsignado(cedula: str): bool
+      + guardar(formulario, cedula_anterior): EstadoGestionDocente
+      + eliminar(cedula: str): EstadoGestionDocente
+      # _interfazRequerida(): Any
+      # _guardarCambios(): void
+      # {static} _indicePorCedula(docentes, cedula): int | None
+    }
 
-  enum EstadoGestionDocente {
-    GUARDADO
-    ELIMINADO
-    DATOS_INCOMPLETOS
-    DISPONIBILIDAD_REQUERIDA
-    CEDULA_DUPLICADA
-    NO_ENCONTRADO
-    DOCENTE_ASIGNADO
+    enum EstadoGestionDocente {
+      GUARDADO
+      ELIMINADO
+      DATOS_INCOMPLETOS
+      DISPONIBILIDAD_REQUERIDA
+      CEDULA_DUPLICADA
+      NO_ENCONTRADO
+      DOCENTE_ASIGNADO
+    }
   }
 
   package "asignaturas" as pkg_g_asig {

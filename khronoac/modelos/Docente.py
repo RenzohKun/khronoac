@@ -1,7 +1,7 @@
 from typing import List
 
-from modelos.FranjaHoraria import FranjaHoraria
-from modelos.Persona import Persona
+from khronoac.modelos.FranjaHoraria import FranjaHoraria
+from khronoac.modelos.Persona import Persona
 
 
 class Docente(Persona):

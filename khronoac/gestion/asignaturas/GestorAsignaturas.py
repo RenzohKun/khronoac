@@ -5,8 +5,8 @@ from __future__ import annotations
 from enum import Enum
 from typing import Any, Callable, Mapping
 
-from modelos.Asignatura import Asignatura
-from persistencia import KhronoacPersistenciaDatos
+from khronoac.modelos.Asignatura import Asignatura
+from khronoac.persistencia import KhronoacPersistenciaDatos
 
 
 class EstadoGestionAsignatura(str, Enum):

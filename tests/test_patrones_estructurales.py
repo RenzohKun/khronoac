@@ -1,10 +1,10 @@
 import unittest
 from datetime import time
 
-from modelos.Asignatura import Asignatura
-from modelos.EspacioFisico import EspacioFisico
-from modelos.FranjaHoraria import FranjaHoraria
-from modelos.Laboratorio import Laboratorio
+from khronoac.modelos.Asignatura import Asignatura
+from khronoac.modelos.EspacioFisico import EspacioFisico
+from khronoac.modelos.FranjaHoraria import FranjaHoraria
+from khronoac.modelos.Laboratorio import Laboratorio
 
 
 class PatronesEstructuralesTests(unittest.TestCase):

@@ -1,8 +1,8 @@
 from abc import ABC, abstractmethod
 from typing import Any, Mapping
 
-from modelos.EspacioFisico import EspacioFisico
-from modelos.Laboratorio import Laboratorio
+from khronoac.modelos.EspacioFisico import EspacioFisico
+from khronoac.modelos.Laboratorio import Laboratorio
 
 
 class CreadorEspacio(ABC):

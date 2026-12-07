@@ -1,5 +1,7 @@
 # Este objeto transporta el resultado calculado antes de construir un Horario.
 
+from __future__ import annotations
+
 from typing import Any
 
 

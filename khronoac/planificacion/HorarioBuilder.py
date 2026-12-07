@@ -9,8 +9,8 @@ from __future__ import annotations
 from datetime import time
 from typing import Any
 
-from modelos.FranjaHoraria import FranjaHoraria
-from modelos.Horario import Horario
+from khronoac.modelos.FranjaHoraria import FranjaHoraria
+from khronoac.modelos.Horario import Horario
 from .ResultadoPlanificacion import ResultadoPlanificacion
 
 

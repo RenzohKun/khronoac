@@ -5,8 +5,8 @@ import math
 from datetime import time
 from typing import Any
 
-from modelos.EspacioFisico import EspacioFisico
-from modelos.FranjaHoraria import FranjaHoraria
+from khronoac.modelos.EspacioFisico import EspacioFisico
+from khronoac.modelos.FranjaHoraria import FranjaHoraria
 from .EntradaPlanificacion import DatosPlanificacion
 from .ErroresPlanificacion import DatosPlanificacionInvalidos, SinPlanificacionDisponible
 from .EstrategiaPlanificacion import EstrategiaBalanceada, EstrategiaPlanificacion

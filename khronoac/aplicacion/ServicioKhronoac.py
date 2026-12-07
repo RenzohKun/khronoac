@@ -7,9 +7,9 @@ from enum import Enum
 from pathlib import Path
 from typing import Any
 
-from persistencia import KhronoacPersistenciaDatos
-from planificacion import ServicioPlanificacionHorario
-from planificacion.EstrategiaPlanificacion import EstrategiaPlanificacion
+from khronoac.persistencia import KhronoacPersistenciaDatos
+from khronoac.planificacion import ServicioPlanificacionHorario
+from khronoac.planificacion.EstrategiaPlanificacion import EstrategiaPlanificacion
 
 
 class MotivoSolicitudHorarioInvalida(str, Enum):

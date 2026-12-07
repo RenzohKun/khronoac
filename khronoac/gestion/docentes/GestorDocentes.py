@@ -3,7 +3,7 @@ from __future__ import annotations
 from enum import Enum
 from typing import Any, Callable, Mapping
 
-from persistencia import KhronoacPersistenciaDatos
+from khronoac.persistencia import KhronoacPersistenciaDatos
 
 
 class EstadoGestionDocente(str, Enum):

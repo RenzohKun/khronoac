@@ -1,7 +1,7 @@
 from typing import List
 
-from modelos.Persona import Persona
-from modelos.Asignatura import Asignatura
+from khronoac.modelos.Persona import Persona
+from khronoac.modelos.Asignatura import Asignatura
 
 
 class Estudiante(Persona):

@@ -1,5 +1,5 @@
-from modelos.Asignatura import Asignatura
-from modelos.EspacioFisico import EspacioDecorador, EspacioFisico
+from khronoac.modelos.Asignatura import Asignatura
+from khronoac.modelos.EspacioFisico import EspacioDecorador, EspacioFisico
 
 
 # -------- Decorator: laboratorio concreto --------

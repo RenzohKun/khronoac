@@ -1,7 +1,7 @@
 import copy
 from datetime import time
 
-from abstraccion.IFranjaHoraria import IFranjaHoraria
+from khronoac.abstraccion.IFranjaHoraria import IFranjaHoraria
 
 
 class FranjaHoraria(IFranjaHoraria):

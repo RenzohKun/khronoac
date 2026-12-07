@@ -1,7 +1,7 @@
 from typing import List
 
-from modelos.Estudiante import Estudiante
-from modelos.Asignatura import Asignatura
+from khronoac.modelos.Estudiante import Estudiante
+from khronoac.modelos.Asignatura import Asignatura
 
 class AsistenteDocente(Estudiante):
     def __init__(

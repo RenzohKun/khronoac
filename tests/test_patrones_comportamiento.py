@@ -1,13 +1,13 @@
 import unittest
 from typing import Any
 
-from planificacion.EstrategiaPlanificacion import (
+from khronoac.planificacion.EstrategiaPlanificacion import (
     EstrategiaBalanceada,
     EstrategiaCompacta,
     EstrategiaMatutina,
 )
-from planificacion.ObservadorHorario import ObservadorHorario
-from planificacion.ServicioPlanificacionHorario import ServicioPlanificacionHorario
+from khronoac.planificacion.ObservadorHorario import ObservadorHorario
+from khronoac.planificacion.ServicioPlanificacionHorario import ServicioPlanificacionHorario
 
 
 class ObservadorPrueba(ObservadorHorario):
