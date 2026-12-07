@@ -1,3 +1,26 @@
+"""test_patrones_comportamiento.py: pruebas de los patrones de comportamiento.
+
+Qué hace:
+    Comprueba que las tres estrategias ordenan los candidatos según su
+    criterio, que el servicio de planificación aplica la estrategia elegida y
+    notifica a los observadores, y que se puede construir el horario de un
+    aula.
+
+Cómo lo hace:
+    Usa unittest con datos de ejemplo (un docente, un aula y una asignatura)
+    creados en setUp(). Define ObservadorPrueba, un observador de prueba que
+    guarda los eventos recibidos para verificarlos.
+
+Este archivo contiene pruebas sobre:
+    - Los patrones Strategy, Observer y Builder (horario por aula).
+    - Herencia: ObservadorPrueba hereda de la clase abstracta
+      ObservadorHorario y TestPatronesComportamiento de unittest.TestCase.
+    - Polimorfismo: ObservadorPrueba implementa actualizar() y el servicio lo
+      notifica como a cualquier otro observador.
+    - Inyección de dependencias: el observador de prueba se inyecta con
+      suscribirObservador().
+"""
+
 import unittest
 from typing import Any
 

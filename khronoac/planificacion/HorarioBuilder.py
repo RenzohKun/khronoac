@@ -1,8 +1,35 @@
-# Este módulo ensambla objetos Horario a partir de una planificación calculada.
-#
-# Este módulo implementa el patrón de diseño creacional Builder, en el cual se
-# crean distintos tipos de horarios que podrían existir dentro de una institución
-# empleando el mismo bloque de código.
+"""HorarioBuilder.py: construcción de objetos Horario a partir de un plan.
+
+Qué hace:
+    Ensambla un Horario (con sus FranjaHoraria) a partir del
+    ResultadoPlanificacion calculado y lo entrega dentro de un
+    HorarioResultado, que además trae paralelos, sesiones y estadísticas.
+    Permite crear distintos tipos de horario (académico, de exámenes, por
+    docente y por aula) con el mismo código.
+
+Cómo lo hace:
+    HorarioBuilder construye paso a paso: reset(), conIdentificador(),
+    conResultadoPlanificacion() y construir(). Cada paso devuelve el propio
+    builder para encadenar llamadas (interfaz fluida). Las subclases solo
+    cambian el atributo de clase tipoHorario. HorarioDirector ejecuta siempre
+    la misma secuencia de pasos con el builder que reciba.
+
+Este archivo contiene la implementación de:
+    - Patrón creacional Builder: HorarioBuilder (constructor), sus subclases
+      (constructores concretos), HorarioDirector (director) y
+      HorarioResultado (producto).
+    - Herencia: HorarioAcademicoBuilder, HorarioExamenesBuilder,
+      HorarioDocenteBuilder y HorarioAulaBuilder heredan de HorarioBuilder.
+    - Polimorfismo: HorarioDirector.construir() trabaja con cualquier
+      HorarioBuilder y el tipo de horario resultante depende del objeto
+      recibido (cada subclase redefine tipoHorario).
+    - Inyección de dependencias: el director recibe el builder como parámetro
+      de construir().
+    - Principios SOLID: OCP (un nuevo tipo de horario es una nueva subclase),
+      LSP (cualquier builder sustituye a la base), SRP (construir el horario
+      está separado de calcularlo) y DIP (el director depende de
+      HorarioBuilder y no de los builders concretos).
+"""
 
 from __future__ import annotations
 

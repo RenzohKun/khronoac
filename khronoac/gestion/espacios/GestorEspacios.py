@@ -1,6 +1,27 @@
-# Coordina la gestión de aulas y laboratorios separando formularios y reglas.
-# Valida los datos, crea el espacio con la fábrica, actualiza el catálogo,
-# invalida el horario y persiste los cambios antes de refrescar la interfaz.
+"""GestorEspacios.py: gestión del catálogo de aulas y laboratorios.
+
+Qué hace:
+    Agrega, edita y elimina espacios físicos; valida código, capacidad y tipo
+    de laboratorio, y evita códigos duplicados.
+
+Cómo lo hace:
+    Antes de guardar crea el espacio con la fábrica crearEspacio() para
+    validar su tipo; si la fábrica lo rechaza lanza _EspacioInvalido, que los
+    métodos ...DesdeInterfaz() muestran como aviso. Las reglas devuelven un
+    valor de EstadoGestionEspacio. Cada cambio invalida el horario, se
+    persiste y refresca las listas de la interfaz.
+
+Este archivo contiene la implementación de:
+    - Uso del patrón creacional Factory Method: los espacios se crean con
+      crearEspacio().
+    - Herencia: _EspacioInvalido hereda de ValueError y EstadoGestionEspacio
+      de str y Enum.
+    - Inyección de dependencias por constructor: recibe datos, persistencia,
+      interfaz y los callbacks invalidarPlan y refrescarListas.
+    - Principios SOLID: SRP (reglas separadas de la presentación) y DIP (no
+      depende de Tkinter ni de las clases concretas de espacio).
+"""
+
 from __future__ import annotations
 
 from enum import Enum

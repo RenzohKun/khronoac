@@ -1,3 +1,20 @@
+"""Paralelo.py: modelo de un paralelo (grupo de clase) de una asignatura.
+
+Qué hace:
+    Representa un paralelo con nombre, cupo máximo, asignatura y estudiantes
+    inscritos; impide inscribir más estudiantes que el cupo y calcula la
+    demanda.
+
+Cómo lo hace:
+    Usa atributos privados con propiedades que validan tipos (isinstance) y
+    valores (cupos no negativos y no menores a los inscritos).
+
+Este archivo no implementa patrones de diseño, herencia ni clases abstractas.
+Aplica encapsulamiento, composición (contiene una Asignatura y una lista de
+Estudiante) y SRP. Acepta como estudiante cualquier subclase de Estudiante,
+por ejemplo un AsistenteDocente (polimorfismo de subtipos).
+"""
+
 from typing import List
 
 from khronoac.modelos.Asignatura import Asignatura

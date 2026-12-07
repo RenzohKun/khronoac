@@ -1,3 +1,22 @@
+"""Docente.py: modelo de un docente y su disponibilidad horaria.
+
+Qué hace:
+    Representa a un docente con su título académico y las franjas horarias en
+    las que puede dar clases, y responde si está disponible en una franja dada.
+
+Cómo lo hace:
+    Extiende Persona y guarda una lista privada de FranjaHoraria. En
+    verificarDisponibilidad() comprueba si la franja pedida cabe dentro de
+    alguna de sus disponibilidades (mismo día y dentro del rango de horas).
+
+Este archivo contiene la implementación de:
+    - Herencia: Docente hereda de Persona.
+    - Polimorfismo: sobrescribe obtenerDatos() y obtenerCargaAcademica(), los
+      métodos abstractos de Persona.
+    - Principios SOLID: LSP (puede sustituir a una Persona) y SRP (solo maneja
+      los datos y la disponibilidad del docente).
+"""
+
 from typing import List
 
 from khronoac.modelos.FranjaHoraria import FranjaHoraria

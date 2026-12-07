@@ -1,3 +1,23 @@
+"""Estudiante.py: modelo de un estudiante.
+
+Qué hace:
+    Representa a un estudiante con su tipo y la lista de asignaturas que tiene
+    inscritas.
+
+Cómo lo hace:
+    Extiende Persona llamando a super().__init__() para los datos comunes y
+    agrega sus propios atributos privados. Las propiedades devuelven copias de
+    las listas para que no se modifiquen desde fuera (encapsulamiento).
+
+Este archivo contiene la implementación de:
+    - Herencia: Estudiante hereda de Persona y a su vez es la clase padre de
+      AsistenteDocente.
+    - Polimorfismo: sobrescribe obtenerDatos() y obtenerCargaAcademica(), los
+      métodos abstractos de Persona.
+    - Principios SOLID: LSP (puede sustituir a una Persona) y SRP (solo maneja
+      los datos del estudiante).
+"""
+
 from typing import List
 
 from khronoac.modelos.Persona import Persona

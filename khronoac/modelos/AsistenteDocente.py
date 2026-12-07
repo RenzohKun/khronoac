@@ -1,3 +1,22 @@
+"""AsistenteDocente.py: modelo de un estudiante que asiste a un docente.
+
+Qué hace:
+    Representa a un estudiante que además apoya a un docente durante cierta
+    cantidad de horas.
+
+Cómo lo hace:
+    Extiende Estudiante (que a su vez extiende Persona), valida que las horas
+    de asistencia no sean negativas y añade los atributos
+    horasAsignadaAsistencia y docenteApoya.
+
+Este archivo contiene la implementación de:
+    - Herencia multinivel: Persona -> Estudiante -> AsistenteDocente.
+    - Polimorfismo: sobrescribe obtenerCargaAcademica() para incluir las horas
+      de asistencia; obtenerDatos() lo hereda de Estudiante.
+    - Principios SOLID: OCP (extiende a Estudiante sin modificarlo) y LSP
+      (puede usarse donde se espera un Estudiante o una Persona).
+"""
+
 from typing import List
 
 from khronoac.modelos.Estudiante import Estudiante

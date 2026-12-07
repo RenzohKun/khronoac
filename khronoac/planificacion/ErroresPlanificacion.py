@@ -1,8 +1,20 @@
-# Este archivo se encarga de definir dos errores que permiten distinguir entre
-# datos o condiciones inválidas y falta de una planificación disponible.
-#
-# Estas clases son excepciones propias de la planificación, sirven para que
-# la aplicación distinga dos tipos de problema.
+"""ErroresPlanificacion.py: excepciones propias de la planificación.
+
+Qué hace:
+    Define dos errores para distinguir dos problemas: que los datos o las
+    condiciones no permiten planificar (DatosPlanificacionInvalidos) y que los
+    datos son válidos pero no se encontró una distribución sin cruces
+    (SinPlanificacionDisponible).
+
+Cómo lo hace:
+    Cada excepción es una clase que hereda de una excepción estándar de
+    Python; main.py las captura por separado para mostrar mensajes distintos.
+
+Este archivo contiene la implementación de:
+    - Herencia: DatosPlanificacionInvalidos hereda de ValueError y
+      SinPlanificacionDisponible de RuntimeError.
+No implementa patrones de diseño ni clases abstractas.
+"""
 
 # Los datos o las condiciones no permiten planificar.
 class DatosPlanificacionInvalidos(ValueError):

@@ -1,9 +1,37 @@
-# Punto de entrada y controlador gráfico de Khronoac. Configura la ventana Tk,
-# crea el servicio de aplicación y los gestores de docentes, asignaturas y espacios,
-# conecta sus operaciones con los callbacks de la interfaz y presenta formularios,
-# tablas, avisos y horarios. Delega carga y persistencia al servicio de aplicación,
-# y delega validación, cálculo, consulta y exportación de horarios a sus servicios;
-# aquí solo coordina las solicitudes gráficas y traduce sus resultados a mensajes.
+"""main.py: punto de entrada y controlador principal de Khronoac.
+
+Qué hace:
+    Arranca la aplicación de escritorio. Configura la ventana Tk, crea el
+    servicio de aplicación y los gestores de docentes, asignaturas y espacios,
+    y los conecta con la interfaz gráfica.
+
+Cómo lo hace:
+    KhronoacApp hereda de tk.Tk y actúa como controlador: crea y conecta todas
+    las piezas, registra en un diccionario de "acciones" los métodos que la
+    interfaz llama al pulsar botones y traduce los resultados o errores de los
+    servicios (validación, cálculo, consulta y exportación de horarios) en
+    mensajes para el usuario. No guarda archivos ni calcula horarios: delega
+    esas tareas al servicio de aplicación.
+
+Este archivo contiene la implementación de:
+    - Patrón de comportamiento Command (variante con funciones de Python):
+      crearAccionesInterfaz() encapsula cada operación como un objeto
+      invocable guardado en un diccionario; la interfaz (invocador) lo ejecuta
+      sin conocer qué gestor la realiza (receptor).
+    - Herencia: KhronoacApp hereda de tk.Tk para ser la ventana principal.
+    - Inyección de dependencias: es la raíz de composición. Obtiene el
+      servicio con crearServicioKhronoac() y pasa por constructor a cada
+      gestor los datos, la persistencia, la interfaz y los callbacks
+      (invalidarHorario, refrescarListas); a la interfaz le inyecta el
+      diccionario de acciones.
+    - Uso del patrón Strategy: cambiarEstrategia() elige en tiempo de ejecución
+      EstrategiaBalanceada, EstrategiaMatutina o EstrategiaCompacta.
+    - Uso del patrón Facade: toda la lógica pasa por ServicioKhronoac.
+    - Principios SOLID: SRP (solo coordina la ventana y traduce resultados a
+      mensajes; la lógica vive en gestores y servicios) y DIP (la interfaz
+      depende de acciones abstractas, no de los gestores concretos).
+"""
+
 from __future__ import annotations
 import tkinter as tk
 from pathlib import Path

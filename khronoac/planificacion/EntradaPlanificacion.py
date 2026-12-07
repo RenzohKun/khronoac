@@ -1,10 +1,29 @@
-# Este archivo es el adaptador de entrada del flujo de planificación de horarios.
-# Recibe registros en el formato externo de formularios o JSON y los transforma a
-# una estructura que el planificador entiende.
-#
-# Cumple una función parecida al patrón de diseño estructural Adapter, pero no es
-# en precisión un Adapter clásico basado en objetos, sino que es un módulo con
-# funciones de conversión.
+"""EntradaPlanificacion.py: adaptador de entrada de la planificación.
+
+Qué hace:
+    Recibe los registros en el formato externo (diccionarios que vienen de los
+    formularios o del JSON) y los transforma en objetos de dominio (Docente,
+    Asignatura, espacios y FranjaHoraria) agrupados en DatosPlanificacion, la
+    estructura que entiende el planificador.
+
+Cómo lo hace:
+    adaptarDatosPlanificacion() construye docentes, espacios y asignaturas; si
+    falta un campo o un valor no es válido, convierte el error en
+    DatosPlanificacionInvalidos. crearDocente() genera las franjas disponibles
+    del docente, ya sea con franjas específicas o con días y un rango de
+    horas, recortadas al horario laboral. Las clases de datos usan
+    @dataclass(frozen=True) para que no puedan modificarse.
+
+Este archivo contiene la implementación de:
+    - Patrón estructural Adapter: adapta los datos externos (diccionarios) a
+      lo que espera el planificador. No es el Adapter clásico basado en una
+      clase adaptadora, sino un módulo con funciones de conversión que cumple
+      el mismo papel.
+    - Uso del patrón Factory Method: los espacios se crean con crearEspacio().
+    - Principios SOLID: SRP (la conversión de formato está separada del
+      algoritmo) y DIP (el planificador no depende del formato de los
+      formularios ni del JSON).
+"""
 
 from __future__ import annotations
 

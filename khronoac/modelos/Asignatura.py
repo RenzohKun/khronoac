@@ -1,3 +1,19 @@
+"""Asignatura.py: modelo de una asignatura.
+
+Qué hace:
+    Representa una materia con su nombre, las horas semanales que requiere y si
+    necesita un laboratorio.
+
+Cómo lo hace:
+    Guarda los datos en atributos privados expuestos con @property, con setters
+    que validan (las horas no pueden ser negativas).
+
+Este archivo no implementa patrones de diseño, herencia ni clases abstractas.
+Aplica encapsulamiento y el principio SOLID de responsabilidad única (SRP).
+Su método requiereLaboratorio() es el dato que EspacioFisico y Laboratorio
+consultan para decidir, cada uno a su manera, si un espacio es apto.
+"""
+
 class Asignatura:
     def __init__(
         self, nombreAsignatura: str, horasRequeridas: int, requiereLaboratorio: bool

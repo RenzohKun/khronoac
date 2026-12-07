@@ -1,3 +1,29 @@
+"""datos.py: persistencia de datos de Khronoac y exportación de horarios.
+
+Qué hace:
+    Carga y guarda los catálogos de docentes, asignaturas y espacios, y el
+    último horario, en archivos JSON dentro de la carpeta de datos. También
+    exporta un horario a JSON, CSV, Excel (.xlsx) o PDF.
+
+Cómo lo hace:
+    Cada sección se guarda en su propio archivo <nombre>.json. Para no
+    corromper datos escribe primero en un archivo temporal .tmp y luego lo
+    reemplaza. Si un archivo no existe o está dañado devuelve un valor por
+    defecto. Excel y PDF se generan sin librerías externas: el .xlsx es un ZIP
+    con los XML mínimos de Office Open XML y el PDF se arma con sus objetos y
+    su tabla de referencias.
+
+Este archivo contiene la implementación de:
+    - Patrón creacional Singleton: __new__ guarda la única instancia en el
+      atributo de clase _instancia y siempre devuelve esa misma; __init__ solo
+      se ejecuta la primera vez (bandera _inicializado). Si se crea una segunda
+      instancia con otro directorio, ese directorio se ignora.
+    - Inyección de dependencias: esta instancia se inyecta en ServicioKhronoac
+      y en los gestores, que la usan sin crearla.
+    - Principios SOLID: SRP (toda la lectura y escritura de archivos está
+      aquí).
+"""
+
 import csv
 import json
 from pathlib import Path

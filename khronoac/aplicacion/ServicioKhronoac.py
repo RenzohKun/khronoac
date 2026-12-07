@@ -1,6 +1,33 @@
-# Coordina los casos de uso de datos y horarios entre persistencia y planificación.
-# Carga el estado compartido, valida solicitudes, genera, consulta e invalida horarios
-# y delega su almacenamiento y exportación sin depender de la interfaz gráfica.
+"""ServicioKhronoac.py: servicio de aplicación (fachada) de Khronoac.
+
+Qué hace:
+    Coordina los casos de uso de datos y horarios entre la persistencia y la
+    planificación: carga el estado compartido, valida las solicitudes, genera,
+    consulta, invalida y exporta horarios, sin depender de la interfaz
+    gráfica.
+
+Cómo lo hace:
+    Recibe la persistencia y el servicio de planificación ya creados. Antes de
+    generar un horario comprueba que haya asignaturas, recursos y un mínimo
+    válido; si algo falla lanza SolicitudHorarioInvalida con un motivo del
+    enum MotivoSolicitudHorarioInvalida. Luego delega el cálculo al servicio
+    de planificación, guarda el resultado y lo deja en memoria.
+    crearServicioKhronoac() arma el servicio con sus dependencias.
+
+Este archivo contiene la implementación de:
+    - Patrón estructural Facade: ServicioKhronoac es la única puerta que usa
+      el controlador para trabajar con persistencia y planificación.
+    - Herencia: SolicitudHorarioInvalida hereda de ValueError y
+      MotivoSolicitudHorarioInvalida de str y Enum (herencia múltiple).
+    - Inyección de dependencias por constructor: ServicioKhronoac recibe
+      persistencia y servicioPlanificacion; crearServicioKhronoac() es la
+      función que crea e inyecta esas dependencias.
+    - Uso del patrón Strategy: cambiarEstrategia() reenvía la estrategia
+      elegida al servicio de planificación.
+    - Principios SOLID: SRP (no conoce Tkinter ni formularios) y OCP (la
+      estrategia se cambia sin modificar el servicio).
+"""
+
 from __future__ import annotations
 
 from enum import Enum

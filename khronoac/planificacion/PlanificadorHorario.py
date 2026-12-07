@@ -1,4 +1,39 @@
-# Este módulo calcula paralelos y asigna franjas, docentes y espacios sin conflictos.
+"""PlanificadorHorario.py: algoritmo que arma el horario sin cruces.
+
+Qué hace:
+    Calcula cuántos paralelos necesita cada asignatura según su demanda y la
+    capacidad de los espacios aptos, y asigna a cada hora de clase un día, una
+    hora y un espacio sin cruces de docente, paralelo, espacio ni nivel,
+    respetando reglas pedagógicas (máximo de horas por día, bloques
+    consecutivos y recesos).
+
+Cómo lo hace:
+    generarHorario() valida los datos, forma los paralelos y genera, para cada
+    hora de clase, las franjas candidatas en las que el docente está
+    disponible. asignarBloques() resuelve la asignación con backtracking
+    (búsqueda recursiva con vuelta atrás): atiende primero las tareas con
+    menos opciones, ordena los candidatos con la estrategia activa y tiene un
+    límite de nodos para no buscar sin fin. Si hay problemas lanza
+    DatosPlanificacionInvalidos o SinPlanificacionDisponible; si todo sale
+    bien devuelve un ResultadoPlanificacion.
+
+Este archivo contiene la implementación de:
+    - Patrón de comportamiento Strategy (contexto): guarda una
+      EstrategiaPlanificacion, la usa para ordenar candidatos y permite
+      cambiarla con establecerEstrategia().
+    - Uso del patrón creacional Prototype: crea las franjas candidatas
+      clonando un prototipo de FranjaHoraria con clonar().
+    - Polimorfismo: llama a estrategia.ordenarCandidatos() y a
+      espacio.esAptoParaAsignatura() sin saber qué estrategia concreta es ni si
+      el espacio es un aula o un Laboratorio.
+    - Inyección de dependencias: la estrategia se recibe por constructor (si
+      no se pasa, usa EstrategiaBalanceada) o con establecerEstrategia().
+    - Principios SOLID: OCP (se cambia el criterio de ordenamiento sin
+      modificar el algoritmo), DIP (depende de la abstracción
+      EstrategiaPlanificacion) y SRP (solo calcula; no lee formularios ni
+      construye el Horario).
+"""
+
 from __future__ import annotations
 
 import math

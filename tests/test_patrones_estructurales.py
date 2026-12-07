@@ -1,3 +1,22 @@
+"""test_patrones_estructurales.py: prueba del patrón Decorator.
+
+Qué hace:
+    Verifica que un Laboratorio se comporta como un EspacioFisico (delega
+    reservas y disponibilidad en el espacio que envuelve) y que solo es apto
+    para asignaturas que requieren laboratorio.
+
+Cómo lo hace:
+    Con unittest crea un Laboratorio, una FranjaHoraria y dos Asignatura, y
+    comprueba los resultados con assertTrue, assertFalse, assertEqual y
+    assertIsInstance.
+
+Este archivo contiene pruebas sobre:
+    - Patrón estructural Decorator (Laboratorio sobre EspacioFisico).
+    - Herencia y polimorfismo: assertIsInstance confirma que un Laboratorio es
+      un EspacioFisico, y esAptoParaAsignatura() responde según la clase real.
+    - Herencia: la clase de prueba hereda de unittest.TestCase.
+"""
+
 import unittest
 from datetime import time
 

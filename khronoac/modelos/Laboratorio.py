@@ -1,3 +1,26 @@
+"""Laboratorio.py: decorador concreto que convierte un espacio en laboratorio.
+
+Qué hace:
+    Representa un laboratorio: un espacio físico con equipos especiales y un
+    tipo de laboratorio, que solo es apto para asignaturas que requieren
+    laboratorio.
+
+Cómo lo hace:
+    Crea internamente un EspacioFisico con el código y la capacidad, lo pasa a
+    EspacioDecorador (que delega reservas, aforo y disponibilidad) y redefine
+    esAptoParaAsignatura().
+
+Este archivo contiene la implementación de:
+    - Patrón estructural Decorator: decorador concreto de EspacioFisico.
+    - Herencia multinivel: Laboratorio -> EspacioDecorador -> EspacioFisico.
+    - Polimorfismo: sobrescribe esAptoParaAsignatura(); un aula devuelve True
+      si la asignatura NO requiere laboratorio y un Laboratorio solo si lo
+      requiere.
+    - Principios SOLID: OCP (añade comportamiento sin modificar EspacioFisico)
+      y LSP (se puede usar en cualquier lugar donde se espera un
+      EspacioFisico).
+"""
+
 from khronoac.modelos.Asignatura import Asignatura
 from khronoac.modelos.EspacioFisico import EspacioDecorador, EspacioFisico
 

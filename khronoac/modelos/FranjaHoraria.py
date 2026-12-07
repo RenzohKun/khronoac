@@ -1,3 +1,27 @@
+"""FranjaHoraria.py: implementación concreta de una franja horaria.
+
+Qué hace:
+    Representa un bloque de tiempo (día, hora de inicio y hora de fin), valida
+    que el inicio sea anterior al fin, detecta solapamientos con otras franjas
+    y permite crear copias modificadas de sí misma.
+
+Cómo lo hace:
+    Implementa IFranjaHoraria con atributos privados y propiedades; los
+    setters de horas revierten el cambio si la validación falla. clonar() hace
+    una copia superficial con copy.copy() y le cambia el día o las horas.
+
+Este archivo contiene la implementación de:
+    - Patrón creacional Prototype: clonar() crea nuevas franjas copiando un
+      objeto existente; PlanificadorHorario lo usa con un prototipo de bloque
+      para generar las franjas candidatas.
+    - Herencia: FranjaHoraria hereda de la clase abstracta IFranjaHoraria.
+    - Polimorfismo: implementa los miembros abstractos (diaSemana,
+      horaInicio, horaFin y verificarSolapamiento) que Horario usa a través de
+      la interfaz.
+    - Principios SOLID: DIP (cumple la abstracción de la que dependen otras
+      clases) y LSP (puede usarse donde se espera una IFranjaHoraria).
+"""
+
 import copy
 from datetime import time
 

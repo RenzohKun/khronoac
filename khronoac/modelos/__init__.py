@@ -1,8 +1,16 @@
-"""
-Paquete de modelos de dominio para Khronoac.
+"""Paquete de modelos de dominio para Khronoac.
 
-Este archivo convierte la carpeta 'modelos' en un paquete de Python, permitiendo
-centralizar y exportar las clases del sistema para importarlas de forma directa.
+Qué hace:
+    Convierte la carpeta 'modelos' en un paquete de Python y reexporta sus
+    clases (Persona, Estudiante, Docente, ...) para poder importarlas de forma
+    directa, por ejemplo: from khronoac.modelos import Docente.
+
+Cómo lo hace:
+    Importa cada clase desde su módulo y la declara en __all__.
+
+Este archivo no implementa patrones de diseño ni conceptos de POO por sí
+mismo; solo centraliza las exportaciones (cada módulo importado documenta los
+suyos).
 """
 
 from .Persona import Persona

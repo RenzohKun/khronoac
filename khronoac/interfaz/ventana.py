@@ -1,8 +1,31 @@
-# Construye la interfaz Tkinter, sus formularios y las tablas de registros.
-# Presenta el horario recibido del controlador y redibuja su cuadrícula por
-# paralelo o docente. El controlador proporciona los datos cargados desde
-# persistencia y delega las acciones de generación y exportación mediante
-# callbacks, sin escribir archivos ni calcular el plan.
+"""ventana.py: interfaz gráfica (vista) de Khronoac con Tkinter.
+
+Qué hace:
+    Construye la ventana: estilos, menú de secciones, formularios y tablas de
+    docentes, asignaturas y espacios, la vista del horario (cuadrícula por
+    paralelo, docente o aula), la ventana de estudiantes por curso y la del
+    historial de eventos. También lee los formularios y muestra avisos.
+
+Cómo lo hace:
+    KhronoacInterfaz recibe del controlador un diccionario de acciones
+    (callbacks) y lo conecta a los botones y eventos. No escribe archivos ni
+    calcula el plan: cuando el usuario actúa, llama a la acción
+    correspondiente, y el controlador o los gestores le devuelven los datos que
+    debe presentar con métodos como mostrarHorario(), actualizarListas() o
+    cargarDocente().
+
+Este archivo contiene la implementación de:
+    - Patrón de comportamiento Command (variante con funciones de Python): los
+      botones y eventos (invocadores) ejecutan las acciones del diccionario
+      sin conocer qué objeto las realiza.
+    - Inyección de dependencias: recibe por constructor la ventana raíz, el
+      diccionario de acciones, los días y el rango de horas.
+    - Muestra el historial que genera el patrón Observer.
+    - Principios SOLID: SRP (solo presenta y lee datos; la lógica está en los
+      gestores y servicios) y DIP (depende de acciones abstractas y no de
+      gestores o servicios concretos).
+"""
+
 from __future__ import annotations
 
 import re

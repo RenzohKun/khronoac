@@ -1,5 +1,26 @@
-# Gestiona el catálogo de asignaturas y coordina sus formularios por separado.
-# Valida los datos, actualiza los registros, invalida el horario y persiste los cambios.
+"""GestorAsignaturas.py: gestión del catálogo de asignaturas.
+
+Qué hace:
+    Agrega, edita y elimina asignaturas; valida horas y demanda estimada (o la
+    calcula sumando estudiantes regulares, repetidores y adelantados); evita
+    nombres duplicados y permite asignar un docente distinto a cada paralelo.
+
+Cómo lo hace:
+    Las reglas (guardar(), eliminar(), asignarDocenteParalelo()) devuelven un
+    valor de EstadoGestionAsignatura y los métodos ...DesdeInterfaz()
+    traducen ese estado a avisos. Usa la clase de dominio Asignatura para
+    normalizar los datos antes de guardarlos. Cada cambio invalida el horario
+    y se persiste.
+
+Este archivo contiene la implementación de:
+    - Inyección de dependencias por constructor: recibe datos, persistencia,
+      interfaz, los callbacks invalidarPlan y refrescarListas, y la función
+      obtenerDocente para consultar docentes.
+    - Herencia: EstadoGestionAsignatura hereda de str y Enum.
+    - Principios SOLID: SRP (reglas separadas de la presentación) y DIP
+      (depende de una función obtenerDocente y no de la clase GestorDocentes).
+"""
+
 from __future__ import annotations
 
 from enum import Enum

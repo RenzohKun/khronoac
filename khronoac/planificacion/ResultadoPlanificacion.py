@@ -1,4 +1,21 @@
-# Este objeto transporta el resultado calculado antes de construir un Horario.
+"""ResultadoPlanificacion.py: resultado calculado por el planificador.
+
+Qué hace:
+    Transporta los datos que produce el algoritmo (paralelos, sesiones,
+    estadísticas y si hay conflictos) antes de convertirlos en un Horario, y
+    permite guardarlos y reconstruirlos desde el JSON.
+
+Cómo lo hace:
+    Es un objeto de transferencia de datos (DTO). desdeDiccionario()
+    reconstruye el objeto desde el JSON guardado, aDiccionario() lo convierte
+    de vuelta y paraDocente() crea una copia filtrada por docente.
+
+Este archivo contiene la implementación de:
+    - Constructor alternativo con @classmethod (desdeDiccionario), una fábrica
+      sencilla; no es el patrón Factory Method de GoF.
+    - Principios SOLID: SRP (solo transporta y convierte datos).
+No implementa herencia, clases abstractas ni otros patrones de diseño.
+"""
 
 from __future__ import annotations
 

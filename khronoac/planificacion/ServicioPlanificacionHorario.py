@@ -1,7 +1,29 @@
-# Servicio de aplicación interna para la planificación de horarios.
-# Orquesta la adaptación de datos, la ejecución de estrategias de planificación,
-# la construcción de resultados mediante el patrón Builder y la notificación de
-# eventos mediante el patrón Observer.
+"""ServicioPlanificacionHorario.py: servicio que coordina la planificación.
+
+Qué hace:
+    Ofrece operaciones de alto nivel para generar el horario académico y para
+    obtener el horario de un docente o de un aula, y avisa a los observadores
+    cuando cambia la estrategia o se genera un horario.
+
+Cómo lo hace:
+    Une las piezas del subpaquete: adapta los registros con
+    adaptarDatosPlanificacion(), calcula con PlanificadorHorario, construye el
+    resultado con HorarioDirector y el builder adecuado
+    (HorarioAcademicoBuilder, HorarioDocenteBuilder o HorarioAulaBuilder) y
+    notifica eventos con SujetoPlanificacion. Al crearse suscribe un
+    HistorialEventosHorario.
+
+Este archivo contiene la implementación de:
+    - Patrón estructural Facade: oculta detrás de pocos métodos el subsistema
+      de planificación (adaptador, planificador, builders y observadores).
+    - Uso de los patrones Adapter, Strategy, Builder y Observer.
+    - Polimorfismo: entrega distintos builders al mismo HorarioDirector y
+      notifica a cualquier ObservadorHorario.
+    - Inyección de dependencias: recibe la estrategia por constructor (y la
+      pasa al planificador) y los observadores con suscribirObservador().
+    - Principios SOLID: SRP (coordina, pero no calcula ni construye) y OCP (se
+      agregan observadores y estrategias sin modificar esta clase).
+"""
 
 from __future__ import annotations
 

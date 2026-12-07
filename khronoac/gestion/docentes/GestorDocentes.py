@@ -1,3 +1,30 @@
+"""GestorDocentes.py: gestión del catálogo de docentes.
+
+Qué hace:
+    Agrega, edita, selecciona y elimina docentes; valida sus datos y su
+    disponibilidad (días y horas, o franjas específicas), evita cédulas
+    duplicadas y no permite borrar un docente que tiene asignaturas
+    asignadas.
+
+Cómo lo hace:
+    Separa las reglas del catálogo (guardar(), eliminar(), obtener(),
+    estaAsignado()), que devuelven un valor del enum EstadoGestionDocente, de
+    la coordinación con el formulario (métodos ...DesdeInterfaz()), que leen
+    la interfaz y muestran el aviso que corresponde a ese estado. Si la cédula
+    de un docente cambia, la actualiza también en las asignaturas. Cada cambio
+    invalida el último horario y se guarda con la persistencia.
+
+Este archivo contiene la implementación de:
+    - Inyección de dependencias por constructor: recibe los datos, la
+      persistencia, la interfaz y los callbacks invalidar_plan y
+      refrescar_listas en lugar de crearlos.
+    - Herencia: EstadoGestionDocente hereda de str y Enum.
+    - Principios SOLID: SRP (reglas del catálogo separadas de la
+      presentación) y DIP (la interfaz se recibe como cualquier objeto con los
+      métodos necesarios y las acciones como funciones, así que el gestor no
+      depende de Tkinter).
+"""
+
 from __future__ import annotations
 
 from enum import Enum

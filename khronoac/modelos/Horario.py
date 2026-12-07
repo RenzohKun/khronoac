@@ -1,3 +1,24 @@
+"""Horario.py: modelo de un horario académico.
+
+Qué hace:
+    Agrupa las franjas de un horario (con identificador, período y tipo),
+    detecta si hay franjas que se cruzan y genera un texto con la malla
+    horaria.
+
+Cómo lo hace:
+    Guarda una lista privada de objetos IFranjaHoraria. agregarFranja() solo
+    acepta objetos que implementen esa interfaz y validarConflictos() compara
+    cada par de franjas con verificarSolapamiento().
+
+Este archivo contiene la implementación de:
+    - Polimorfismo: trabaja con cualquier objeto que implemente IFranjaHoraria;
+      verificarSolapamiento() se ejecuta en la clase concreta.
+    - Principios SOLID: DIP (depende de la abstracción IFranjaHoraria y no de
+      FranjaHoraria) y SRP (solo maneja las franjas del horario).
+    - Es el producto que arma el patrón Builder (ver
+      planificacion/HorarioBuilder.py).
+"""
+
 from typing import List
 
 from khronoac.abstraccion.IFranjaHoraria import IFranjaHoraria
